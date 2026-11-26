@@ -3,15 +3,16 @@
 /* Importação base do Tailwind v4 */
 @import "tailwindcss";
 
-/* Configuração do nosso Tema Premium */
+/* Configuração do nosso Tema Premium (paleta azul neon) */
 @theme {
-  --color-dark: #050304;
-  --color-gold: #E31914;
-  --color-gold-light: #FF7A1A;
-  --color-gold-dark: #A30D10;
-  --color-graphite: #1A0506;
+  --color-dark: #05070D;
+  --color-ice: #F2F5FD;
+  --color-brand: #1F5BFF;
+  --color-brand-light: #5AB4FF;
+  --color-brand-dark: #0A2FB8;
+  --color-graphite: #141B2D;
   --font-sans: 'Inter', system-ui, sans-serif;
-  
+
   --animate-spin-slow: spin 8s linear infinite;
 }
 
@@ -22,9 +23,9 @@
   html {
     scroll-behavior: smooth;
   }
-  
+
   body {
-    background-color: var(--color-gray-50);
+    background-color: var(--color-ice);
     color: var(--color-gray-900);
     transition-property: color, background-color;
     transition-duration: 500ms;
@@ -43,17 +44,17 @@
     width: 8px;
   }
   ::-webkit-scrollbar-track {
-    background-color: var(--color-gray-100);
+    background-color: var(--color-ice);
   }
   .dark ::-webkit-scrollbar-track {
     background-color: var(--color-dark);
   }
   ::-webkit-scrollbar-thumb {
-    background-color: color-mix(in srgb, var(--color-gold) 50%, transparent);
+    background-color: color-mix(in srgb, var(--color-brand) 50%, transparent);
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background-color: var(--color-gold);
+    background-color: var(--color-brand);
   }
 }
 
@@ -65,49 +66,53 @@
     border-bottom: 1px solid var(--color-gray-200);
   }
   .dark .glass-nav {
-    background-color: rgba(15, 15, 15, 0.7);
+    background-color: rgba(8, 11, 20, 0.7);
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   }
 
-  .text-gradient-gold {
+  .text-gradient-brand {
     background-clip: text;
     -webkit-background-clip: text;
     color: transparent;
-    background-image: linear-gradient(90deg, #ff2216 0%, var(--color-gold) 45%, var(--color-gold-light) 100%);
+    background-image: linear-gradient(90deg, var(--color-brand-dark) 0%, var(--color-brand) 45%, var(--color-brand-light) 100%);
   }
-  .dark .text-gradient-gold {
-    background-image: linear-gradient(90deg, #ff2216 0%, var(--color-gold) 45%, var(--color-gold-light) 100%);
-  }
-
-  .bg-gradient-gold {
-    background-color: #ff6a2a;
-    background-image: linear-gradient(90deg, #ff5a39 0%, #ff7a3a 50%, #ff9a52 100%);
-  }
-  .dark .bg-gradient-gold {
-    background-color: var(--color-gold);
-    background-image: linear-gradient(90deg, #d91412 0%, var(--color-gold) 48%, var(--color-gold-light) 100%);
+  .dark .text-gradient-brand {
+    background-image: linear-gradient(90deg, #2F6BFF 0%, #3F8CFF 45%, #8FD0FF 100%);
   }
 
-  .hover-gradient-gold {
+  .bg-gradient-brand {
+    background-color: var(--color-brand);
+    background-image: linear-gradient(90deg, #1E40FF 0%, #2F6BFF 50%, #4FA3FF 100%);
+  }
+  .dark .bg-gradient-brand {
+    background-color: var(--color-brand);
+    background-image: linear-gradient(90deg, var(--color-brand-dark) 0%, var(--color-brand) 48%, var(--color-brand-light) 100%);
+  }
+
+  .hover-gradient-brand {
     transition: background-image 300ms ease, color 300ms ease, box-shadow 300ms ease, border-color 300ms ease, transform 300ms ease;
   }
-  .hover-gradient-gold:hover {
-    color: #111827;
-    border-color: transparent;
-    background-color: #ff6a2a;
-    background-image: linear-gradient(90deg, #ff5a39 0%, #ff7a3a 50%, #ff9a52 100%);
-    box-shadow: 0 0 20px rgba(227, 25, 20, 0.35);
-  }
-  .dark .hover-gradient-gold:hover {
+  .hover-gradient-brand:hover {
     color: white;
-    background-color: var(--color-gold);
-    background-image: linear-gradient(90deg, #d91412 0%, var(--color-gold) 48%, var(--color-gold-light) 100%);
+    border-color: transparent;
+    background-color: var(--color-brand);
+    background-image: linear-gradient(90deg, #1E40FF 0%, #2F6BFF 50%, #4FA3FF 100%);
+    box-shadow: 0 0 20px rgba(31, 91, 255, 0.35);
+  }
+  .dark .hover-gradient-brand:hover {
+    color: white;
+    background-color: var(--color-brand);
+    background-image: linear-gradient(90deg, var(--color-brand-dark) 0%, var(--color-brand) 48%, var(--color-brand-light) 100%);
+    box-shadow: 0 0 22px rgba(63, 140, 255, 0.45);
   }
 
-  .badge-gradient-gold {
-    border-color: color-mix(in srgb, var(--color-gold) 35%, transparent);
-    color: var(--color-gold);
-    background-image: linear-gradient(90deg, rgba(227, 25, 20, 0.10) 0%, rgba(255, 74, 18, 0.10) 52%, rgba(255, 122, 26, 0.14) 100%);
+  .badge-gradient-brand {
+    border-color: color-mix(in srgb, var(--color-brand) 35%, transparent);
+    color: var(--color-brand);
+    background-image: linear-gradient(90deg, rgba(10, 47, 184, 0.08) 0%, rgba(31, 91, 255, 0.10) 52%, rgba(90, 180, 255, 0.14) 100%);
+  }
+  .dark .badge-gradient-brand {
+    color: #6FB6FF;
   }
 
   .card-hover {
@@ -115,10 +120,7 @@
   }
   .card-hover:hover {
     transform: translateY(-8px);
-    box-shadow: 0 10px 30px rgba(227, 25, 20, 0.18);
-    border-color: color-mix(in srgb, var(--color-gold) 50%, transparent);
+    box-shadow: 0 10px 30px rgba(31, 91, 255, 0.18);
+    border-color: color-mix(in srgb, var(--color-brand) 50%, transparent);
   }
 }
-
-
-

@@ -107,7 +107,7 @@ const translations = {
     about: {
       titlePrefix: 'Engenharia de',
       titleHighlight: 'Interfaces',
-      description: 'Prazer me chamo Mizael, um Especialista em criar arquiteturas Front-End escaláveis. Meu foco é entregar código limpo, performance excepcional e uma interface de usuário que converte. Trabalho com as tecnologias mais modernas do mercado para garantir que seu produto não apenas funcione, mas se destaque.',
+      description: 'Prazer me chamo Mizael, um Especialista em criar aplicações Fullstack escaláveis, do front-end ao back-end. Meu foco é entregar código limpo, performance excepcional e uma interface de usuário que converte. Trabalho com as tecnologias mais modernas do mercado para garantir que seu produto não apenas funcione, mas se destaque.',
       expLabel: 'Anos de Experiência',
       projectsLabel: 'Projetos Entregues',
       skills: [
@@ -165,7 +165,7 @@ const translations = {
     about: {
       titlePrefix: 'Interface',
       titleHighlight: 'Engineering',
-      description: 'Nice to meet you, my name is Mizael, a specialist in creating scalable front-end architectures. My focus is on delivering clean code, exceptional performance, and a user interface that converts. I work with the most modern technologies on the market to ensure that your product not only works, but stands out.',
+      description: 'Nice to meet you, my name is Mizael, a specialist in building scalable full-stack applications, from front-end to back-end. My focus is on delivering clean code, exceptional performance, and a user interface that converts. I work with the most modern technologies on the market to ensure that your product not only works, but stands out.',
       expLabel: 'Years of Experience',
       projectsLabel: 'Projects Delivered',
       skills: [
@@ -229,10 +229,10 @@ function ProjectCard({ project, idx, total, progress, language, onEnter, onLeave
       style={{ opacity, y, rotateX, scale, transformOrigin: 'bottom center' }}
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
-      className="group relative rounded-2xl overflow-hidden bg-white dark:bg-white/5 border border-gray-200 dark:border-graphite transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_14px_34px_rgba(255,74,18,0.08)]"
+      className="group relative rounded-2xl overflow-hidden bg-white dark:bg-white/5 border border-gray-200 dark:border-graphite transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_14px_34px_rgba(47,107,255,0.08)]"
     >
       <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-transparent z-20">
-        <div className="h-full w-full origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-700 delay-100 ease-out bg-gradient-gold" />
+        <div className="h-full w-full origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-700 delay-100 ease-out bg-gradient-brand" />
       </div>
 
       <div className="h-64 bg-gray-200 dark:bg-white/10 relative overflow-hidden">
@@ -256,7 +256,7 @@ function ProjectCard({ project, idx, total, progress, language, onEnter, onLeave
       <div className="p-8">
         <div className="flex justify-between items-start mb-4">
           <div>
-            <h3 className="text-2xl font-bold mb-2 text-gradient-gold">{project.title[language]}</h3>
+            <h3 className="text-2xl font-bold mb-2 text-gradient-brand">{project.title[language]}</h3>
             <p className="text-gray-600 dark:text-gray-400 text-sm">{project.description[language]}</p>
           </div>
         </div>
@@ -270,7 +270,7 @@ function ProjectCard({ project, idx, total, progress, language, onEnter, onLeave
         </div>
 
         <div className="flex">
-          <a href={project.demoUrl} target="_blank" rel="noopener noreferrer" className="flex-1 text-center py-2 badge-gradient-gold hover-gradient-gold text-black dark:text-white rounded-lg font-medium transition-colors border">
+          <a href={project.demoUrl} target="_blank" rel="noopener noreferrer" className="flex-1 text-center py-2 badge-gradient-brand hover-gradient-brand text-black dark:text-white rounded-lg font-medium transition-colors border">
             {viewProjectLabel}
           </a>
         </div>
@@ -410,7 +410,7 @@ export default function App() {
 
   return (
     // O contêiner principal define o fundo e a cor do texto para toda a aplicação
-    <div className="relative min-h-screen bg-gray-50 text-gray-900 dark:bg-dark dark:text-gray-100 transition-colors duration-500">
+    <div className="relative min-h-screen bg-ice text-gray-900 dark:bg-dark dark:text-gray-100 transition-colors duration-500">
       
       {/* --- Cursor Customizado (Visível apenas em Desktop) --- */}
       <div className="fixed top-0 left-0 pointer-events-none z-40 hidden lg:block">
@@ -428,8 +428,8 @@ export default function App() {
                 height: size,
                 transform: 'translate(-50%, -50%)',
                 opacity: alpha,
-                background: 'radial-gradient(circle, #ffd7ba 0%, #ff7a1a 45%, #e31914 100%)',
-                boxShadow: `0 0 ${Math.max(4, 18 - idx)}px rgba(227,25,20,${Math.max(0.1, 0.38 - idx * 0.02)})`,
+                background: 'radial-gradient(circle, #e3efff 0%, #5ab4ff 45%, #1f5bff 100%)',
+                boxShadow: `0 0 ${Math.max(4, 18 - idx)}px rgba(31,91,255,${Math.max(0.1, 0.38 - idx * 0.02)})`,
               }}
             />
           );
@@ -442,11 +442,11 @@ export default function App() {
           y: mousePos.y - 12,
           scale: isHovering ? 1.5 : 1,
           opacity: isHovering ? 0.95 : 0.8,
-          boxShadow: isHovering ? '0 0 18px rgba(227,25,20,0.28)' : '0 0 0 rgba(0,0,0,0)'
+          boxShadow: isHovering ? '0 0 18px rgba(31,91,255,0.28)' : '0 0 0 rgba(0,0,0,0)'
         }}
         transition={{ type: "spring", stiffness: 600, damping: 28, mass: 0.5 }}
         style={{
-          backgroundImage: 'linear-gradient(90deg, #ff2216 0%, #E31914 45%, #FF7A1A 100%)',
+          backgroundImage: 'linear-gradient(90deg, #0A2FB8 0%, #1F5BFF 45%, #5AB4FF 100%)',
           WebkitMaskImage: 'radial-gradient(circle, transparent 52%, black 58%, black 72%, transparent 78%)',
           maskImage: 'radial-gradient(circle, transparent 52%, black 58%, black 72%, transparent 78%)',
         }}
@@ -454,28 +454,28 @@ export default function App() {
 
       {/* --- Scroll Progress Bar --- */}
       <motion.div
-        className="fixed top-0 left-0 right-0 h-1 bg-gradient-gold z-50 origin-left"
+        className="fixed top-0 left-0 right-0 h-1 bg-gradient-brand z-50 origin-left"
         style={{ scaleX }}
       />
 
       {/* --- Navbar Fixa com Glassmorphism --- */}
       <nav className={`fixed top-0 left-0 w-full z-40 transition-all duration-500 ${isNavScrolled ? 'pt-3 px-4' : ''}`}>
         <div className={`mx-auto flex justify-between items-center px-6 py-4 transition-all duration-500 ${isNavScrolled
-          ? 'max-w-6xl rounded-2xl border border-white/15 dark:border-white/10 bg-white/75 dark:bg-[#0d0d14]/85 backdrop-blur-xl shadow-[0_12px_40px_rgba(0,0,0,0.32)]'
+          ? 'max-w-6xl rounded-2xl border border-white/15 dark:border-white/10 bg-white/75 dark:bg-[#080b14]/85 backdrop-blur-xl shadow-[0_12px_40px_rgba(0,0,0,0.32)]'
           : 'max-w-7xl bg-transparent border border-transparent shadow-none backdrop-blur-0'}`}>
           <span className="text-xl font-bold tracking-tighter flex items-end gap-0.5">
             <img src="/m-degrade.png" alt="" width={60} height={60} />
             <span className='text-[21px]'>izaelDev</span>
           </span>
           <div className="flex items-center gap-6">
-            <a href="#projetos" onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave} className="hidden md:block hover:text-gold transition-colors font-medium">{t.nav.projects}</a>
-            <a href="#contato" onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave} className="hidden md:block hover:text-gold transition-colors font-medium">{t.nav.contact}</a>
+            <a href="#projetos" onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave} className="hidden md:block hover:text-brand transition-colors font-medium">{t.nav.projects}</a>
+            <a href="#contato" onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave} className="hidden md:block hover:text-brand transition-colors font-medium">{t.nav.contact}</a>
             <button
               type="button"
               onClick={toggleLanguage}
               onMouseEnter={handleMouseEnter}
               onMouseLeave={handleMouseLeave}
-              className="px-3 py-1.5 rounded-full border border-gray-300 dark:border-white/15 text-xs font-semibold tracking-wide hover:border-gold hover:text-gold transition-colors"
+              className="px-3 py-1.5 rounded-full border border-gray-300 dark:border-white/15 text-xs font-semibold tracking-wide hover:border-brand hover:text-brand transition-colors"
               aria-label={t.nav.lang}
               title={t.nav.lang}
             >
@@ -487,7 +487,7 @@ export default function App() {
               onMouseLeave={handleMouseLeave}
               className="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-white/10 transition-colors"
             >
-              {isDark ? <Sun className="w-5 h-5 text-gold" /> : <Moon className="w-5 h-5 text-gray-800" />}
+              {isDark ? <Sun className="w-5 h-5 text-brand" /> : <Moon className="w-5 h-5 text-gray-800" />}
             </button>
           </div>
         </div>
@@ -495,16 +495,16 @@ export default function App() {
 
       {/* --- 1. Hero Section --- */}
       <section className="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden">
-        <div className="absolute inset-0 z-0 pointer-events-none bg-gradient-to-b from-gold/[0.08] via-transparent to-transparent dark:from-gold/[0.12]" />
-        <div className="absolute inset-0 z-0 pointer-events-none bg-[radial-gradient(circle_at_20%_20%,rgba(227,25,20,0.20),transparent_45%),radial-gradient(circle_at_80%_30%,rgba(255,122,26,0.14),transparent_40%),radial-gradient(circle_at_50%_100%,rgba(255,74,18,0.10),transparent_45%)] dark:bg-[radial-gradient(circle_at_20%_20%,rgba(227,25,20,0.24),transparent_45%),radial-gradient(circle_at_80%_30%,rgba(255,122,26,0.12),transparent_40%),radial-gradient(circle_at_50%_100%,rgba(255,74,18,0.14),transparent_45%)]" />
+        <div className="absolute inset-0 z-0 pointer-events-none bg-gradient-to-b from-brand/[0.08] via-transparent to-transparent dark:from-brand/[0.12]" />
+        <div className="absolute inset-0 z-0 pointer-events-none bg-[radial-gradient(circle_at_20%_20%,rgba(31,91,255,0.20),transparent_45%),radial-gradient(circle_at_80%_30%,rgba(90,180,255,0.14),transparent_40%),radial-gradient(circle_at_50%_100%,rgba(47,107,255,0.10),transparent_45%)] dark:bg-[radial-gradient(circle_at_20%_20%,rgba(31,91,255,0.24),transparent_45%),radial-gradient(circle_at_80%_30%,rgba(90,180,255,0.12),transparent_40%),radial-gradient(circle_at_50%_100%,rgba(47,107,255,0.14),transparent_45%)]" />
         <div
           className="absolute inset-0 z-0 pointer-events-none opacity-[0.45] dark:hidden"
           style={{
             backgroundImage: `
-              linear-gradient(to right, rgba(227,25,20,0.12) 1px, transparent 1px),
-              linear-gradient(to bottom, rgba(227,25,20,0.12) 1px, transparent 1px),
-              linear-gradient(to right, rgba(255,122,26,0.08) 1px, transparent 1px),
-              linear-gradient(to bottom, rgba(255,122,26,0.08) 1px, transparent 1px)
+              linear-gradient(to right, rgba(31,91,255,0.12) 1px, transparent 1px),
+              linear-gradient(to bottom, rgba(31,91,255,0.12) 1px, transparent 1px),
+              linear-gradient(to right, rgba(90,180,255,0.08) 1px, transparent 1px),
+              linear-gradient(to bottom, rgba(90,180,255,0.08) 1px, transparent 1px)
             `,
             backgroundSize: '48px 48px, 48px 48px, 96px 96px, 96px 96px',
             backgroundPosition: '0 0, 0 0, 24px 24px, 24px 24px',
@@ -516,8 +516,8 @@ export default function App() {
           className="absolute inset-0 z-0 pointer-events-none hidden dark:block opacity-[0.60]"
           style={{
             backgroundImage: `
-              linear-gradient(to right, rgba(255,122,26,0.07) 1px, transparent 1px),
-              linear-gradient(to bottom, rgba(255,122,26,0.07) 1px, transparent 1px)
+              linear-gradient(to right, rgba(90,180,255,0.07) 1px, transparent 1px),
+              linear-gradient(to bottom, rgba(90,180,255,0.07) 1px, transparent 1px)
             `,
             backgroundSize: '52px 52px, 52px 52px',
             backgroundPosition: '0 0, 0 0',
@@ -527,7 +527,7 @@ export default function App() {
         />
         {/* Background Particles Sutil (CSS Grid) */}
         <div className="absolute inset-0 z-0 opacity-[0.03] dark:opacity-[0.04] pointer-events-none" 
-             style={{ backgroundImage: 'radial-gradient(#FF4A12 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
+             style={{ backgroundImage: 'radial-gradient(#1F5BFF 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
         
         <div className="max-w-7xl mx-auto px-6 relative z-10 flex flex-col items-center text-center">
           <motion.div
@@ -535,12 +535,12 @@ export default function App() {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8 }}
           >
-            <span className="px-4 py-2 rounded-full border badge-gradient-gold text-sm font-medium tracking-wide mb-6 inline-block">
+            <span className="px-4 py-2 rounded-full border badge-gradient-brand text-sm font-medium tracking-wide mb-6 inline-block">
               {t.hero.badge}
             </span>
             <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold tracking-tight mb-4">
-              Front-End <br />
-              <span className="text-gradient-gold">{t.hero.role}</span>
+              Fullstack <br />
+              <span className="text-gradient-brand">{t.hero.role}</span>
             </h1>
             <p className="mt-6 text-lg md:text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto font-light">
               {t.hero.description}
@@ -549,12 +549,12 @@ export default function App() {
             <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
               <a href="#projetos" 
                  onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}
-                 className="px-8 py-4 bg-gradient-gold text-black dark:text-white font-semibold rounded-lg hover:brightness-110 hover:shadow-[0_0_22px_rgba(227,25,20,0.42)] transition-all duration-300 flex items-center justify-center gap-2">
+                 className="px-8 py-4 bg-gradient-brand text-white font-semibold rounded-lg hover:brightness-110 hover:shadow-[0_0_22px_rgba(31,91,255,0.42)] transition-all duration-300 flex items-center justify-center gap-2">
                 {t.hero.ctaProjects} <ArrowRight className="w-5 h-5" />
               </a>
               <a href="#contato"
                  onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}
-                 className="px-8 py-4 border border-gray-300 dark:border-gray-700 font-semibold rounded-lg hover:border-gold hover:text-gold transition-all duration-300 flex items-center justify-center">
+                 className="px-8 py-4 border border-gray-300 dark:border-gray-700 font-semibold rounded-lg hover:border-brand hover:text-brand transition-all duration-300 flex items-center justify-center">
                 {t.hero.ctaContact}
               </a>
             </div>
@@ -573,7 +573,7 @@ export default function App() {
                   aria-label={label}
                   onMouseEnter={handleMouseEnter}
                   onMouseLeave={handleMouseLeave}
-                  className="p-3 bg-gray-100 dark:bg-white/5 rounded-full hover-gradient-gold transition-all duration-300"
+                  className="p-3 bg-gray-100 dark:bg-white/5 rounded-full hover-gradient-brand transition-all duration-300"
                 >
                   <Icon className="w-6 h-6" />
                 </a>
@@ -591,17 +591,17 @@ export default function App() {
             className="grid lg:grid-cols-2 gap-16 items-center"
           >
             <motion.div variants={fadeInUp}>
-              <h2 className="text-3xl md:text-4xl font-bold mb-6">{t.about.titlePrefix} <span className="text-gradient-gold">{t.about.titleHighlight}</span></h2>
+              <h2 className="text-3xl md:text-4xl font-bold mb-6">{t.about.titlePrefix} <span className="text-gradient-brand">{t.about.titleHighlight}</span></h2>
               <p className="text-gray-600 dark:text-gray-400 leading-relaxed mb-6 text-lg">
                 {t.about.description}
               </p>
               <div className="flex gap-4">
                 <div className="p-4 border border-gray-200 dark:border-graphite rounded-lg flex-1 bg-white/50 dark:bg-white/5">
-                  <h4 className="text-3xl font-bold text-gradient-gold mb-1">+2</h4>
+                  <h4 className="text-3xl font-bold text-gradient-brand mb-1">+2</h4>
                   <p className="text-sm text-gray-500 dark:text-gray-400">{t.about.expLabel}</p>
                 </div>
                 <div className="p-4 border border-gray-200 dark:border-graphite rounded-lg flex-1 bg-white/50 dark:bg-white/5">
-                  <h4 className="text-3xl font-bold text-gradient-gold mb-1">+30</h4>
+                  <h4 className="text-3xl font-bold text-gradient-brand mb-1">+30</h4>
                   <p className="text-sm text-gray-500 dark:text-gray-400">{t.about.projectsLabel}</p>
                 </div>
               </div>
@@ -615,7 +615,7 @@ export default function App() {
                 { icon: Search, ...t.about.skills[3] },
               ].map((skill, idx) => (
                 <div key={idx} className="p-6 bg-white dark:bg-white/5 border border-gray-200 dark:border-graphite rounded-xl card-hover transition-all">
-                  <skill.icon className="w-8 h-8 text-gold mb-4" />
+                  <skill.icon className="w-8 h-8 text-brand mb-4" />
                   <h3 className="font-semibold text-lg mb-2">{skill.title}</h3>
                   <p className="text-sm text-gray-500 dark:text-gray-400">{skill.desc}</p>
                 </div>
@@ -631,7 +631,7 @@ export default function App() {
         <div className="absolute inset-0 bg-gray-100/50 dark:bg-white/[0.02] -z-10" />
         <div className="max-w-7xl mx-auto px-6">
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp} className="text-center mb-16">
-            <h2 className="text-3xl md:text-5xl font-bold mb-4">{t.projects.titlePrefix} <span className="text-gradient-gold">{t.projects.titleHighlight}</span></h2>
+            <h2 className="text-3xl md:text-5xl font-bold mb-4">{t.projects.titlePrefix} <span className="text-gradient-brand">{t.projects.titleHighlight}</span></h2>
             <p className="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">{t.projects.subtitle}</p>
           </motion.div>
 
@@ -655,8 +655,8 @@ export default function App() {
       {/* --- 5. Diferenciais --- */}
       <section className="py-24 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-gray-100/40 to-gray-100/70 dark:via-white/[0.015] dark:to-white/[0.03] -z-20" />
-        <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-[42rem] h-[42rem] rounded-full bg-gold/10 blur-3xl pointer-events-none -z-10" />
-        <div className="absolute bottom-0 right-0 w-72 h-72 rounded-full bg-orange-500/10 dark:bg-red-500/10 blur-3xl pointer-events-none -z-10" />
+        <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-[42rem] h-[42rem] rounded-full bg-brand/10 blur-3xl pointer-events-none -z-10" />
+        <div className="absolute bottom-0 right-0 w-72 h-72 rounded-full bg-sky-400/10 dark:bg-blue-500/10 blur-3xl pointer-events-none -z-10" />
 
         <div className="max-w-7xl mx-auto px-6">
           <motion.div
@@ -666,12 +666,12 @@ export default function App() {
             variants={fadeInUp}
             className="text-center mb-14"
           >
-            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full border badge-gradient-gold text-sm font-medium mb-5">
+            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full border badge-gradient-brand text-sm font-medium mb-5">
               <CheckCircle className="w-4 h-4" />
               {t.differentials.badge}
             </span>
             <h2 className="text-3xl md:text-5xl font-bold tracking-tight mb-4">
-              {t.differentials.titlePrefix} <span className="text-gradient-gold">{t.differentials.titleHighlight}</span>
+              {t.differentials.titlePrefix} <span className="text-gradient-brand">{t.differentials.titleHighlight}</span>
             </h2>
             <p className="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto text-base md:text-lg">
               {t.differentials.subtitle}
@@ -688,12 +688,12 @@ export default function App() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: idx * 0.08, duration: 0.45 }}
-                  className="group relative text-left p-6 rounded-2xl border border-gray-200/80 dark:border-white/10 bg-white/70 dark:bg-white/[0.03] backdrop-blur-sm hover:border-gold/40 hover:bg-white dark:hover:bg-white/[0.05] transition-all duration-300 shadow-sm hover:shadow-[0_10px_35px_rgba(255,74,18,0.10)]"
+                  className="group relative text-left p-6 rounded-2xl border border-gray-200/80 dark:border-white/10 bg-white/70 dark:bg-white/[0.03] backdrop-blur-sm hover:border-brand/40 hover:bg-white dark:hover:bg-white/[0.05] transition-all duration-300 shadow-sm hover:shadow-[0_10px_35px_rgba(47,107,255,0.10)]"
                 >
-                  <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-gold/0 to-transparent group-hover:via-gold/60 transition-colors" />
+                  <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-brand/0 to-transparent group-hover:via-brand/60 transition-colors" />
 
                   <div className="flex items-start justify-between gap-4 mb-5">
-                    <div className="w-12 h-12 rounded-xl bg-gold/10 border border-gold/20 flex items-center justify-center text-gold group-hover:scale-105 transition-transform">
+                    <div className="w-12 h-12 rounded-xl bg-brand/10 border border-brand/20 flex items-center justify-center text-brand group-hover:scale-105 transition-transform">
                       <DiffIcon className="w-6 h-6" />
                     </div>
                     <span className="text-xs font-semibold tracking-[0.18em] text-gray-400 dark:text-gray-500">
@@ -701,7 +701,7 @@ export default function App() {
                     </span>
                   </div>
 
-                  <h3 className="text-lg font-bold mb-2 group-hover:text-gold transition-colors">
+                  <h3 className="text-lg font-bold mb-2 group-hover:text-brand transition-colors">
                     {diff.title}
                   </h3>
                   <p className="text-sm leading-relaxed text-gray-600 dark:text-gray-400">
@@ -721,7 +721,7 @@ export default function App() {
             initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp}
             className="text-center mb-12"
           >
-            <h2 className="text-3xl md:text-5xl font-bold mb-4">{t.contact.titlePrefix} <span className="text-gradient-gold">{t.contact.titleHighlight}</span></h2>
+            <h2 className="text-3xl md:text-5xl font-bold mb-4">{t.contact.titlePrefix} <span className="text-gradient-brand">{t.contact.titleHighlight}</span></h2>
             <p className="text-gray-600 dark:text-gray-400 text-lg">
               {t.contact.subtitle}
             </p>
@@ -750,21 +750,21 @@ export default function App() {
                 <div>
                   <label htmlFor="nome" className="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">{t.contact.nameLabel}</label>
                   <input type="text" id="nome" name="nome" required placeholder={t.contact.namePlaceholder} 
-                         className="w-full px-4 py-3 rounded-lg bg-gray-100 dark:bg-white/10 border border-transparent focus:border-gold focus:ring-1 focus:ring-gold outline-none transition-all dark:text-white placeholder-gray-400" />
+                         className="w-full px-4 py-3 rounded-lg bg-gray-100 dark:bg-white/10 border border-transparent focus:border-brand focus:ring-1 focus:ring-brand outline-none transition-all dark:text-white placeholder-gray-400" />
                 </div>
                 <div>
                   <label htmlFor="assunto" className="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">{t.contact.subjectLabel}</label>
                   <input type="text" id="assunto" name="assunto" required placeholder={t.contact.subjectPlaceholder} 
-                         className="w-full px-4 py-3 rounded-lg bg-gray-100 dark:bg-white/10 border border-transparent focus:border-gold focus:ring-1 focus:ring-gold outline-none transition-all dark:text-white placeholder-gray-400" />
+                         className="w-full px-4 py-3 rounded-lg bg-gray-100 dark:bg-white/10 border border-transparent focus:border-brand focus:ring-1 focus:ring-brand outline-none transition-all dark:text-white placeholder-gray-400" />
                 </div>
               </div>
               <div>
                 <label htmlFor="mensagem" className="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">{t.contact.messageLabel}</label>
                 <textarea id="mensagem" name="mensagem" required rows="4" placeholder={t.contact.messagePlaceholder} 
-                          className="w-full px-4 py-3 rounded-lg bg-gray-100 dark:bg-white/10 border border-transparent focus:border-gold focus:ring-1 focus:ring-gold outline-none transition-all dark:text-white resize-none placeholder-gray-400"></textarea>
+                          className="w-full px-4 py-3 rounded-lg bg-gray-100 dark:bg-white/10 border border-transparent focus:border-brand focus:ring-1 focus:ring-brand outline-none transition-all dark:text-white resize-none placeholder-gray-400"></textarea>
               </div>
               <button type="submit" onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}
-                      className="mt-2 flex items-center justify-center gap-2 w-full md:w-auto md:self-end px-8 py-4 bg-gradient-gold text-black dark:text-white font-bold rounded-lg hover:brightness-110 hover:shadow-[0_0_22px_rgba(227,25,20,0.42)] transition-all duration-300">
+                      className="mt-2 flex items-center justify-center gap-2 w-full md:w-auto md:self-end px-8 py-4 bg-gradient-brand text-white font-bold rounded-lg hover:brightness-110 hover:shadow-[0_0_22px_rgba(31,91,255,0.42)] transition-all duration-300">
                 {t.contact.submit}
               </button>
             </form>
