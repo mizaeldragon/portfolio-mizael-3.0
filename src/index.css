@@ -1,17 +1,32 @@
-﻿@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+﻿@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@600;700;800&display=swap');
 
 /* Importação base do Tailwind v4 */
 @import "tailwindcss";
 
-/* Configuração do nosso Tema Premium (paleta azul neon) */
+/*
+  Identidade "Lava Editorial" (Dark Premium / Fire Tech)
+  Preto primeiro, fogo nos detalhes: ~75% escuros, 15% branco, 5% vermelhos, 5% laranjas/dourados.
+*/
 @theme {
-  --color-dark: #05070D;
-  --color-ice: #F2F5FD;
-  --color-brand: #1F5BFF;
-  --color-brand-light: #5AB4FF;
-  --color-brand-dark: #0A2FB8;
-  --color-graphite: #141B2D;
+  /* Escuros */
+  --color-dark: #050505;          /* Preto absoluto: fundo principal */
+  --color-volcanic: #190604;      /* Preto vulcânico: profundidade e vinheta */
+  --color-surface: #121212;       /* Superfície de cards */
+  --color-graphite: #333333;      /* Linhas e bordas */
+  --color-muted: #BFBFBF;         /* Textos secundários */
+
+  /* Fogo */
+  --color-brand-dark: #6B1008;    /* Vermelho lava: sombras e contornos */
+  --color-brand: #E52B0E;         /* Vermelho incandescente: foco e destaques */
+  --color-brand-light: #FF5A00;   /* Laranja lava: reflexos pontuais */
+  --color-fire: #FF9D00;          /* Laranja fogo: brilho de alta intensidade */
+  --color-ember: #FFC247;         /* Dourado quente: pontos de luz raros */
+
+  /* Modo claro */
+  --color-ice: #F7F6F5;
+
   --font-sans: 'Inter', system-ui, sans-serif;
+  --font-display: 'Poppins', 'Inter', system-ui, sans-serif;
 
   --animate-spin-slow: spin 8s linear infinite;
 }
@@ -26,10 +41,19 @@
 
   body {
     background-color: var(--color-ice);
-    color: var(--color-gray-900);
+    color: var(--color-dark);
     transition-property: color, background-color;
     transition-duration: 500ms;
     overflow-x: hidden;
+  }
+
+  /* Manchetes com peso: Poppins 700–800 */
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  h1 {
+    font-weight: 800;
   }
 
   /* Oculta o cursor padrão apenas em desktops para o custom cursor funcionar perfeitamente */
@@ -50,7 +74,7 @@
     background-color: var(--color-dark);
   }
   ::-webkit-scrollbar-thumb {
-    background-color: color-mix(in srgb, var(--color-brand) 50%, transparent);
+    background-color: color-mix(in srgb, var(--color-brand) 55%, transparent);
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
@@ -63,30 +87,33 @@
   .glass-nav {
     background-color: rgba(255, 255, 255, 0.7);
     backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--color-gray-200);
+    border-bottom: 1px solid var(--color-neutral-200);
   }
   .dark .glass-nav {
-    background-color: rgba(8, 11, 20, 0.7);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    background-color: rgba(5, 5, 5, 0.7);
+    border-bottom: 1px solid var(--color-graphite);
   }
 
+  /* Destaque de manchete: uma palavra em vermelho incandescente, com reflexo de lava no fim */
   .text-gradient-brand {
     background-clip: text;
     -webkit-background-clip: text;
     color: transparent;
-    background-image: linear-gradient(90deg, var(--color-brand-dark) 0%, var(--color-brand) 45%, var(--color-brand-light) 100%);
+    background-image: linear-gradient(90deg, #C9230A 0%, var(--color-brand) 55%, var(--color-brand-light) 100%);
   }
   .dark .text-gradient-brand {
-    background-image: linear-gradient(90deg, #2F6BFF 0%, #3F8CFF 45%, #8FD0FF 100%);
+    background-image: linear-gradient(90deg, var(--color-brand) 0%, var(--color-brand) 55%, var(--color-brand-light) 100%);
   }
 
+  /* Gradiente de marca completo: reservado a faixas finas e reflexos */
+  .bg-gradient-brand-strip {
+    background-image: linear-gradient(90deg, var(--color-brand-dark) 0%, var(--color-brand) 35%, var(--color-brand-light) 75%, var(--color-ember) 100%);
+  }
+
+  /* Botão principal: vermelho incandescente com reflexo lateral discreto */
   .bg-gradient-brand {
     background-color: var(--color-brand);
-    background-image: linear-gradient(90deg, #1E40FF 0%, #2F6BFF 50%, #4FA3FF 100%);
-  }
-  .dark .bg-gradient-brand {
-    background-color: var(--color-brand);
-    background-image: linear-gradient(90deg, var(--color-brand-dark) 0%, var(--color-brand) 48%, var(--color-brand-light) 100%);
+    background-image: linear-gradient(90deg, #C9230A 0%, var(--color-brand) 60%, #F2430A 100%);
   }
 
   .hover-gradient-brand {
@@ -96,23 +123,19 @@
     color: white;
     border-color: transparent;
     background-color: var(--color-brand);
-    background-image: linear-gradient(90deg, #1E40FF 0%, #2F6BFF 50%, #4FA3FF 100%);
-    box-shadow: 0 0 20px rgba(31, 91, 255, 0.35);
-  }
-  .dark .hover-gradient-brand:hover {
-    color: white;
-    background-color: var(--color-brand);
-    background-image: linear-gradient(90deg, var(--color-brand-dark) 0%, var(--color-brand) 48%, var(--color-brand-light) 100%);
-    box-shadow: 0 0 22px rgba(63, 140, 255, 0.45);
+    background-image: linear-gradient(90deg, #C9230A 0%, var(--color-brand) 60%, #F2430A 100%);
+    box-shadow: 0 0 20px rgba(229, 43, 14, 0.30);
   }
 
+  /* Cápsula: borda fina vermelha, sem preenchimento forte */
   .badge-gradient-brand {
-    border-color: color-mix(in srgb, var(--color-brand) 35%, transparent);
-    color: var(--color-brand);
-    background-image: linear-gradient(90deg, rgba(10, 47, 184, 0.08) 0%, rgba(31, 91, 255, 0.10) 52%, rgba(90, 180, 255, 0.14) 100%);
+    border-color: color-mix(in srgb, var(--color-brand) 45%, transparent);
+    color: #B81E08;
+    background-color: rgba(229, 43, 14, 0.04);
   }
   .dark .badge-gradient-brand {
-    color: #6FB6FF;
+    color: white;
+    background-color: rgba(229, 43, 14, 0.06);
   }
 
   .card-hover {
@@ -120,7 +143,7 @@
   }
   .card-hover:hover {
     transform: translateY(-8px);
-    box-shadow: 0 10px 30px rgba(31, 91, 255, 0.18);
+    box-shadow: 0 12px 30px rgba(107, 16, 8, 0.22);
     border-color: color-mix(in srgb, var(--color-brand) 50%, transparent);
   }
 }
