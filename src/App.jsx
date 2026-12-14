@@ -529,8 +529,9 @@ export default function App() {
         <div className="absolute inset-0 z-0 opacity-[0.03] dark:opacity-[0.04] pointer-events-none" 
              style={{ backgroundImage: 'radial-gradient(#E52B0E 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
         
-        <div className="max-w-7xl mx-auto px-6 relative z-10 flex flex-col items-center text-center">
+        <div className="max-w-7xl w-full mx-auto px-6 relative z-10 grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
           <motion.div
+            className="text-center lg:text-left"
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8 }}
@@ -538,15 +539,15 @@ export default function App() {
             <span className="px-4 py-2 rounded-full border badge-gradient-brand text-sm font-medium tracking-wide mb-6 inline-block">
               {t.hero.badge}
             </span>
-            <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold tracking-tight mb-4">
+            <h1 className="text-5xl md:text-7xl xl:text-8xl font-bold tracking-tight mb-4">
               Fullstack <br />
               <span className="text-gradient-brand">{t.hero.role}</span>
             </h1>
-            <p className="mt-6 text-lg md:text-xl text-neutral-600 dark:text-muted max-w-2xl mx-auto font-light">
+            <p className="mt-6 text-lg md:text-xl text-neutral-600 dark:text-muted max-w-2xl mx-auto lg:mx-0 font-light">
               {t.hero.description}
             </p>
-            
-            <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
+
+            <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
               <a href="#projetos" 
                  onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}
                  className="px-8 py-4 bg-gradient-brand text-white font-semibold rounded-lg hover:brightness-110 hover:shadow-[0_0_22px_rgba(229,43,14,0.42)] transition-all duration-300 flex items-center justify-center gap-2">
@@ -559,7 +560,7 @@ export default function App() {
               </a>
             </div>
 
-            <div className="mt-12 flex justify-center gap-6">
+            <div className="mt-12 flex justify-center lg:justify-start gap-6">
               {[
                 { icon: Github, href: "https://github.com/mizaeldragon", label: "GitHub" },
                 { icon: Linkedin, href: "https://www.linkedin.com/in/mizael-costa-santos/", label: "LinkedIn" },
@@ -579,6 +580,29 @@ export default function App() {
                 </a>
               ))}
             </div>
+          </motion.div>
+
+          {/* Avatar com luz vulcânica por trás */}
+          <motion.div
+            className="relative flex justify-center lg:justify-end"
+            initial={{ opacity: 0, x: 40 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.9, delay: 0.2 }}
+          >
+            <div className="absolute left-1/2 top-[45%] -translate-x-1/2 -translate-y-1/2 w-[85%] aspect-square rounded-full pointer-events-none bg-[radial-gradient(circle,rgba(229,43,14,0.28)_0%,rgba(107,16,8,0.18)_40%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(229,43,14,0.38)_0%,rgba(107,16,8,0.35)_40%,transparent_70%)] blur-2xl" />
+            <img
+              src="/mizael-avatar.webp"
+              alt="Mizael Santos"
+              width={1182}
+              height={1330}
+              fetchPriority="high"
+              className="relative w-full max-w-[300px] sm:max-w-[380px] lg:max-w-[520px] h-auto select-none"
+              style={{
+                maskImage: 'linear-gradient(to bottom, black 78%, transparent 100%)',
+                WebkitMaskImage: 'linear-gradient(to bottom, black 78%, transparent 100%)',
+              }}
+              draggable={false}
+            />
           </motion.div>
         </div>
       </section>
