@@ -1,6 +1,6 @@
 ﻿import React, { useState, useEffect, useRef } from 'react';
 import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
-import { Sun, Moon, Github, Linkedin, Mail, Code2, Monitor, Zap, Layout, Search, ArrowRight, ExternalLink, CheckCircle } from 'lucide-react';
+import { Sun, Moon, Github, Linkedin, Mail, Code2, Monitor, Zap, Layout, ArrowRight, ExternalLink, CheckCircle, Server, Database, Plug, Layers, ShieldCheck } from 'lucide-react';
 // --- Variáveis de Animação ---
 const fadeInUp = {
   hidden: { opacity: 0, y: 50 },
@@ -100,21 +100,21 @@ const translations = {
     hero: {
       badge: 'Disponível para novos projetos',
       role: 'Developer',
-      description: 'Transformando designs complexos em experiências digitais interativas, performáticas e altamente sofisticadas.',
+      description: 'Do banco de dados à interface: desenvolvo aplicações web completas, com APIs seguras, dados bem estruturados e experiências rápidas e sofisticadas.',
       ctaProjects: 'Ver Projetos',
       ctaContact: 'Entrar em Contato',
     },
     about: {
       titlePrefix: 'Engenharia de',
-      titleHighlight: 'Interfaces',
-      description: 'Prazer me chamo Mizael, um Especialista em criar aplicações Fullstack escaláveis, do front-end ao back-end. Meu foco é entregar código limpo, performance excepcional e uma interface de usuário que converte. Trabalho com as tecnologias mais modernas do mercado para garantir que seu produto não apenas funcione, mas se destaque.',
+      titleHighlight: 'Ponta a Ponta',
+      description: 'Prazer, me chamo Mizael, desenvolvedor Fullstack especializado em criar aplicações web escaláveis do front-end ao back-end. Construo interfaces que convertem, APIs seguras e bancos de dados bem modelados, sempre com código limpo e foco em performance. De sistemas de gestão a integrações de pagamento, entrego produtos completos e prontos para crescer junto com o seu negócio.',
       expLabel: 'Anos de Experiência',
       projectsLabel: 'Projetos Entregues',
       skills: [
-        { title: 'React & TypeScript', desc: 'Aplicações robustas' },
-        { title: 'Tailwind CSS', desc: 'UI moderna e ágil' },
-        { title: 'Framer Motion', desc: 'Animações fluidas' },
-        { title: 'SEO & Performance', desc: 'Otimização extrema' },
+        { title: 'React & TypeScript', desc: 'Interfaces robustas' },
+        { title: 'Node.js & Express', desc: 'APIs REST seguras' },
+        { title: 'PostgreSQL & Prisma', desc: 'Dados bem modelados' },
+        { title: 'Integrações & Deploy', desc: 'Stripe, Supabase e Docker' },
       ],
     },
     projects: {
@@ -127,12 +127,12 @@ const translations = {
       badge: 'Diferenciais',
       titlePrefix: 'Entrega com foco em',
       titleHighlight: 'qualidade real',
-      subtitle: 'Mais do que interface bonita: eu construo experiências estáveis, rápidas e prontas para escalar.',
+      subtitle: 'Mais do que uma interface bonita: eu construo produtos completos, estáveis, seguros e prontos para escalar.',
       items: [
-        { title: 'Código Limpo', desc: 'Arquitetura organizada, componentes reutilizáveis e manutenção simplificada.' },
-        { title: 'Pixel Perfect', desc: 'Fidelidade ao design com refinamento visual em desktop e mobile.' },
-        { title: 'Performance', desc: 'Carregamento rápido, animações leves e foco em experiência fluida.' },
-        { title: 'Acessibilidade', desc: 'Boas práticas de semântica, contraste e navegação para todos.' },
+        { title: 'Código Limpo', desc: 'Arquitetura organizada no front e no back, com tipagem, validação e manutenção simplificada.' },
+        { title: 'Do Banco à Interface', desc: 'Modelagem de dados, API e interface integradas em uma única entrega, sem ruído entre as camadas.' },
+        { title: 'Performance', desc: 'Consultas otimizadas, cache e carregamento rápido para uma experiência fluida de ponta a ponta.' },
+        { title: 'Segurança', desc: 'Autenticação com JWT, validação de dados e boas práticas para proteger o seu negócio e os seus usuários.' },
       ],
     },
     contact: {
@@ -144,7 +144,7 @@ const translations = {
       subjectLabel: 'Assunto',
       subjectPlaceholder: 'Do que se trata?',
       messageLabel: 'Mensagem',
-      messagePlaceholder: 'Conte-me um pouco mais sobre o seu projeto...',
+      messagePlaceholder: 'Conte-me sobre o seu site, sistema ou aplicação...',
       submit: 'Enviar',
       whatsappTemplateTitle: 'Novo Contato do Portfólio',
       whatsappName: 'Nome',
@@ -158,21 +158,21 @@ const translations = {
     hero: {
       badge: 'Available for new projects',
       role: 'Developer',
-      description: 'Transforming complex designs into interactive, high-performance and refined digital experiences.',
+      description: 'From database to interface: I build complete web applications with secure APIs, well-structured data and fast, refined experiences.',
       ctaProjects: 'View Projects',
       ctaContact: 'Get in Touch',
     },
     about: {
-      titlePrefix: 'Interface',
+      titlePrefix: 'End-to-End',
       titleHighlight: 'Engineering',
-      description: 'Nice to meet you, my name is Mizael, a specialist in building scalable full-stack applications, from front-end to back-end. My focus is on delivering clean code, exceptional performance, and a user interface that converts. I work with the most modern technologies on the market to ensure that your product not only works, but stands out.',
+      description: 'Nice to meet you, my name is Mizael, a full-stack developer specialized in building scalable web applications from front-end to back-end. I build interfaces that convert, secure APIs and well-modeled databases, always with clean code and a focus on performance. From management systems to payment integrations, I deliver complete products ready to grow with your business.',
       expLabel: 'Years of Experience',
       projectsLabel: 'Projects Delivered',
       skills: [
-        { title: 'React & TypeScript', desc: 'Robust applications' },
-        { title: 'Tailwind CSS', desc: 'Modern, agile UI' },
-        { title: 'Framer Motion', desc: 'Fluid animations' },
-        { title: 'SEO & Performance', desc: 'Extreme optimization' },
+        { title: 'React & TypeScript', desc: 'Robust interfaces' },
+        { title: 'Node.js & Express', desc: 'Secure REST APIs' },
+        { title: 'PostgreSQL & Prisma', desc: 'Well-modeled data' },
+        { title: 'Integrations & Deploy', desc: 'Stripe, Supabase and Docker' },
       ],
     },
     projects: {
@@ -185,12 +185,12 @@ const translations = {
       badge: 'Differentials',
       titlePrefix: 'Delivery focused on',
       titleHighlight: 'real quality',
-      subtitle: 'More than a beautiful interface: I build stable, fast experiences ready to scale.',
+      subtitle: 'More than a beautiful interface: I build complete products that are stable, secure and ready to scale.',
       items: [
-        { title: 'Clean Code', desc: 'Organized architecture, reusable components, and simpler maintenance.' },
-        { title: 'Pixel Perfect', desc: 'Design fidelity with visual refinement across desktop and mobile.' },
-        { title: 'Performance', desc: 'Fast loading, lightweight animations, and smooth experience focus.' },
-        { title: 'Accessibility', desc: 'Best practices for semantics, contrast, and navigation for everyone.' },
+        { title: 'Clean Code', desc: 'Organized architecture on front and back end, with typing, validation and simpler maintenance.' },
+        { title: 'Database to Interface', desc: 'Data modeling, API and interface integrated in a single delivery, with no friction between layers.' },
+        { title: 'Performance', desc: 'Optimized queries, caching and fast loading for a smooth end-to-end experience.' },
+        { title: 'Security', desc: 'JWT authentication, data validation and best practices to protect your business and your users.' },
       ],
     },
     contact: {
@@ -202,7 +202,7 @@ const translations = {
       subjectLabel: 'Subject',
       subjectPlaceholder: 'What is it about?',
       messageLabel: 'Message',
-      messagePlaceholder: 'Tell me a little more about your project...',
+      messagePlaceholder: 'Tell me about your website, system or application...',
       submit: 'Send',
       whatsappTemplateTitle: 'New Portfolio Contact',
       whatsappName: 'Name',
@@ -296,7 +296,7 @@ export default function App() {
   const projectsSectionRef = useRef(null);
   const { scrollYProgress: projectsProgress } = useScroll({ target: projectsSectionRef, offset: ['start end', 'end start'] });
   const t = translations[language];
-  const differentialIcons = [Code2, Layout, Zap, CheckCircle];
+  const differentialIcons = [Code2, Layers, Zap, ShieldCheck];
 
   const applyTheme = (darkMode) => {
     setIsDark(darkMode);
@@ -633,10 +633,10 @@ export default function App() {
 
             <motion.div variants={fadeInUp} className="grid grid-cols-2 gap-4">
               {[
-                { icon: Code2, ...t.about.skills[0] },
-                { icon: Layout, ...t.about.skills[1] },
-                { icon: Zap, ...t.about.skills[2] },
-                { icon: Search, ...t.about.skills[3] },
+                { icon: Layout, ...t.about.skills[0] },
+                { icon: Server, ...t.about.skills[1] },
+                { icon: Database, ...t.about.skills[2] },
+                { icon: Plug, ...t.about.skills[3] },
               ].map((skill, idx) => (
                 <div key={idx} className="p-6 bg-white dark:bg-surface border border-neutral-200 dark:border-graphite rounded-xl card-hover transition-all">
                   <skill.icon className="w-8 h-8 text-brand mb-4" />
