@@ -29,6 +29,19 @@
   --font-display: 'Poppins', 'Inter', system-ui, sans-serif;
 
   --animate-spin-slow: spin 8s linear infinite;
+  --animate-lava-flow: lava-flow 2.4s linear infinite;
+  --animate-ember-pulse: ember-pulse 1.6s ease-in-out infinite;
+
+  /* Lava escorrendo pelo caminho */
+  @keyframes lava-flow {
+    from { background-position: 0 0; }
+    to { background-position: 0 240px; }
+  }
+  /* Brasa pulsando na ponta da lava */
+  @keyframes ember-pulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); }
+    50% { transform: translate(-50%, -50%) scale(1.25); }
+  }
 }
 
 /* Garante que o Dark Mode funcione ao adicionar a classe 'dark' no HTML (comportamento do React) */
@@ -136,6 +149,12 @@
   .dark .badge-gradient-brand {
     color: white;
     background-color: rgba(229, 43, 14, 0.06);
+  }
+
+  /* Textura de lava: gradiente de marca repetido na vertical */
+  .bg-lava {
+    background-image: linear-gradient(to bottom, var(--color-brand-dark) 0%, var(--color-brand) 25%, var(--color-brand-light) 44%, var(--color-ember) 50%, var(--color-brand-light) 56%, var(--color-brand) 75%, var(--color-brand-dark) 100%);
+    background-size: 100% 240px;
   }
 
   .card-hover {

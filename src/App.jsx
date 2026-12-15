@@ -1,5 +1,5 @@
 ﻿import React, { useState, useEffect, useRef } from 'react';
-import { motion, useScroll, useSpring, useTransform, useReducedMotion } from 'framer-motion';
+import { motion, useScroll, useSpring, useTransform, useReducedMotion, useMotionValue } from 'framer-motion';
 import { Sun, Moon, Github, Linkedin, Mail, Code2, Monitor, Zap, Layout, ArrowRight, ArrowDown, ExternalLink, CheckCircle, Server, Database, Plug, Layers, ShieldCheck } from 'lucide-react';
 // --- Variáveis de Animação ---
 const fadeInUp = {
@@ -124,6 +124,9 @@ const translations = {
       viewProject: 'Ver Projeto',
       countLabel: 'projetos',
       scrollHint: 'Role para folhear',
+      coverKicker: 'Portfólio · Mizael Santos',
+      coverHint: 'Role para abrir',
+      contentsTitle: 'Sumário',
       closingTitle: 'Seu projeto pode ser o próximo.',
       closingText: 'Do site institucional ao sistema completo, vamos tirar a sua ideia do papel.',
       closingCta: 'Entrar em Contato',
@@ -190,6 +193,9 @@ const translations = {
       viewProject: 'View Project',
       countLabel: 'projects',
       scrollHint: 'Scroll to turn the pages',
+      coverKicker: 'Portfolio · Mizael Santos',
+      coverHint: 'Scroll to open',
+      contentsTitle: 'Contents',
       closingTitle: 'Your project could be next.',
       closingText: 'From institutional websites to complete systems, let’s bring your idea to life.',
       closingCta: 'Get in Touch',
@@ -294,6 +300,81 @@ function ProjectCard({ project, idx, total, progress, language, onEnter, onLeave
     </motion.div>
   );
 }
+// --- Caminho de lava (Diferenciais): a lava escorre com o scroll e acende cada etapa ---
+function LavaStep({ item, idx, count, progress, Icon }) {
+  const point = (idx + 0.5) / count;
+  const isLeft = idx % 2 === 0;
+  const appear = useTransform(progress, [point - 0.12, point], [0, 1]);
+  const x = useTransform(appear, [0, 1], [isLeft ? -40 : 40, 0]);
+  const y = useTransform(appear, [0, 1], [20, 0]);
+  const ignite = useTransform(progress, [point - 0.03, point + 0.01], [0, 1]);
+  const coreScale = useTransform(ignite, [0, 1], [0.3, 1]);
+
+  return (
+    <div className="relative grid grid-cols-[2.5rem_1fr] md:grid-cols-[1fr_5rem_1fr] items-center gap-x-4 md:gap-x-0">
+      {/* Ponto do caminho que acende quando a lava chega */}
+      <div className="col-start-1 row-start-1 md:col-start-2 justify-self-center relative w-10 h-10 rounded-full border border-neutral-300 dark:border-graphite bg-ice dark:bg-dark flex items-center justify-center z-10">
+        <motion.span
+          className="w-4 h-4 rounded-full bg-[radial-gradient(circle,#FFC247_0%,#FF5A00_45%,#E52B0E_100%)] shadow-[0_0_14px_rgba(229,43,14,0.9),0_0_30px_rgba(255,90,0,0.45)]"
+          style={{ opacity: ignite, scale: coreScale }}
+        />
+      </div>
+
+      <motion.div
+        style={{ opacity: appear, x, y }}
+        className={`col-start-2 row-start-1 ${isLeft ? 'md:col-start-1 md:justify-self-end' : 'md:col-start-3 md:justify-self-start'} w-full max-w-md group relative text-left p-6 rounded-2xl border border-neutral-200/80 dark:border-white/10 bg-white/80 dark:bg-surface/80 backdrop-blur-sm hover:border-brand/40 transition-colors duration-300 shadow-sm hover:shadow-[0_10px_35px_rgba(107,16,8,0.18)]`}
+      >
+        <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-brand/0 to-transparent group-hover:via-brand/60 transition-colors" />
+        <div className="flex items-start justify-between gap-4 mb-5">
+          <div className="w-12 h-12 rounded-xl bg-brand/10 border border-brand/20 flex items-center justify-center text-brand group-hover:scale-105 transition-transform">
+            <Icon className="w-6 h-6" />
+          </div>
+          <span className="text-xs font-semibold tracking-[0.18em] text-neutral-400 dark:text-neutral-500">
+            {padNumber(idx + 1)}
+          </span>
+        </div>
+        <h3 className="text-lg font-bold mb-2 group-hover:text-brand transition-colors">{item.title}</h3>
+        <p className="text-sm leading-relaxed text-neutral-600 dark:text-muted">{item.desc}</p>
+      </motion.div>
+    </div>
+  );
+}
+
+function LavaPath({ items, icons }) {
+  const pathRef = useRef(null);
+  const reduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: pathRef, offset: ['start 70%', 'end 55%'] });
+  const smooth = useSpring(scrollYProgress, { stiffness: 120, damping: 26, mass: 0.4 });
+  const full = useMotionValue(1);
+  const progress = reduceMotion ? full : smooth;
+  const lavaHeight = useTransform(progress, (v) => `${Math.min(1, Math.max(0, v)) * 100}%`);
+  const headOpacity = useTransform(progress, [0, 0.02, 0.97, 1], [0, 1, 1, 0]);
+
+  return (
+    <div ref={pathRef} className="relative py-6">
+      {/* Trilho do caminho */}
+      <div className="absolute top-0 bottom-0 left-5 md:left-1/2 -translate-x-1/2 w-[3px] rounded-full bg-neutral-200 dark:bg-white/[0.07]" />
+      {/* Lava escorrendo */}
+      <motion.div
+        className="absolute top-0 left-5 md:left-1/2 -translate-x-1/2 w-[5px] rounded-full bg-lava animate-lava-flow shadow-[0_0_12px_rgba(229,43,14,0.75),0_0_30px_rgba(255,90,0,0.35)]"
+        style={{ height: lavaHeight }}
+      >
+        {/* Brasa na ponta */}
+        <motion.span
+          className="absolute left-1/2 top-full w-5 h-5 rounded-full bg-[radial-gradient(circle,#FFF3D6_0%,#FFC247_30%,#FF5A00_60%,#E52B0E_100%)] shadow-[0_0_18px_6px_rgba(255,90,0,0.55),0_0_40px_10px_rgba(229,43,14,0.35)] animate-ember-pulse"
+          style={{ opacity: headOpacity }}
+        />
+      </motion.div>
+
+      <div className="relative space-y-10 md:space-y-6">
+        {items.map((item, idx) => (
+          <LavaStep key={idx} item={item} idx={idx} count={items.length} progress={progress} Icon={icons[idx]} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // --- Livro de projetos (desktop): cada folha vira conforme o scroll ---
 const padNumber = (n) => String(n).padStart(2, '0');
 
@@ -372,11 +453,68 @@ function BookTextPage({ kicker, title, text, cta, href, external, onEnter, onLea
   );
 }
 
-function BookLeaf({ index, count, progress, front, back }) {
-  // Cada folha vira dentro da sua fatia do scroll, com uma pausa no início e no fim
+// Fatia do scroll em que cada folha vira, com uma pausa no início e no fim
+function leafRange(index, count) {
   const slice = 0.84 / count;
   const start = 0.08 + index * slice;
-  const end = start + slice * 0.8;
+  return [start, start + slice * 0.8];
+}
+
+function BookCover({ p, count }) {
+  return (
+    <div className="relative h-full overflow-hidden rounded-r-2xl rounded-l-md border border-brand-dark/60 text-white bg-[radial-gradient(ellipse_at_30%_15%,rgba(229,43,14,0.30),transparent_55%),radial-gradient(ellipse_at_95%_100%,rgba(107,16,8,0.6),transparent_60%),linear-gradient(160deg,#190604_0%,#050505_70%)] shadow-[0_30px_80px_rgba(0,0,0,0.55)]">
+      {/* Lombada da capa com um filete de lava */}
+      <div className="absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-black/70 to-transparent" />
+      <div className="absolute inset-y-0 left-4 w-[3px] bg-lava animate-lava-flow opacity-80" />
+
+      <div className="relative h-full flex flex-col justify-between p-10 xl:p-14 pl-14 xl:pl-16">
+        <div className="flex items-center justify-between">
+          <img src="/m-degrade.png" alt="" className="w-14" draggable={false} />
+          <span className="px-3 py-1 rounded-full border border-brand/60 text-xs font-semibold tracking-widest">
+            {padNumber(count)} {p.countLabel}
+          </span>
+        </div>
+        <div>
+          <span className="block text-xs font-semibold tracking-[0.3em] uppercase text-muted mb-6">{p.coverKicker}</span>
+          <h2 className="text-5xl xl:text-6xl font-bold leading-[1.02] mb-8">
+            {p.titlePrefix} <br />
+            <span className="text-gradient-brand">{p.titleHighlight}</span>
+          </h2>
+          <span className="block h-1.5 w-20 rounded-full bg-gradient-brand-strip" />
+        </div>
+        <div className="flex items-center gap-3 text-sm text-muted">
+          <ArrowDown className="w-4 h-4 text-brand animate-bounce" /> {p.coverHint}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function BookContentsPage({ projects, p, language }) {
+  return (
+    <div className="flex flex-col h-full p-10 xl:p-14">
+      <div className="flex items-center justify-between mb-10">
+        <span className="h-1.5 w-16 rounded-full bg-gradient-brand-strip" />
+        <span className="text-xs font-semibold tracking-[0.3em] uppercase text-neutral-500 dark:text-muted">{p.contentsTitle}</span>
+      </div>
+      <p className="text-neutral-600 dark:text-muted text-lg max-w-sm mb-8">{p.subtitle}</p>
+      <ol className="flex-1 flex flex-col justify-center divide-y divide-neutral-200 dark:divide-graphite">
+        {projects.map((project, i) => (
+          <li key={project.id} className="flex items-baseline gap-5 py-4">
+            <span className="text-brand font-semibold tracking-widest text-sm">{padNumber(i + 1)}</span>
+            <span className="font-display font-semibold text-lg">{project.title[language]}</span>
+          </li>
+        ))}
+      </ol>
+      <div className="flex items-center gap-3 text-sm text-neutral-500 dark:text-muted mt-8">
+        <ArrowDown className="w-4 h-4 text-brand animate-bounce" /> {p.scrollHint}
+      </div>
+    </div>
+  );
+}
+
+function BookLeaf({ index, count, progress, front, back, bareFront = false }) {
+  const [start, end] = leafRange(index, count);
   const rotateY = useTransform(progress, [start, end], [0, -180]);
   // Antes de virar: as primeiras folhas ficam por cima. Depois: as últimas viradas ficam por cima.
   const zIndex = useTransform(rotateY, (r) => (r < -90 ? 20 + index : 20 + count - index));
@@ -392,7 +530,7 @@ function BookLeaf({ index, count, progress, front, back }) {
       style={{ rotateY, zIndex, transformOrigin: 'left center' }}
     >
       <motion.div className={faceClass} style={{ pointerEvents: frontPointer }}>
-        <BookPageShell side="right">{front}</BookPageShell>
+        {bareFront ? front : <BookPageShell side="right">{front}</BookPageShell>}
         <motion.div className="absolute inset-0 rounded-r-2xl bg-black pointer-events-none" style={{ opacity: frontShade }} />
       </motion.div>
       <motion.div className={faceClass} style={{ rotateY: 180, pointerEvents: backPointer }}>
@@ -421,38 +559,24 @@ function ProjectsBook({ projects, t, language, onEnter, onLeave }) {
   // Com número ímpar de páginas, o GitHub fecha a última folha; senão ele fica na página de baixo
   const githubInLeaves = pages.length % 2 === 1;
   if (githubInLeaves) pages.push(<React.Fragment key="github">{githubPage}</React.Fragment>);
-  const leaves = [];
+  // A primeira folha é a capa: por dentro dela vem o sumário
+  const leaves = [{
+    front: <BookCover p={p} count={projects.length} />,
+    back: <BookContentsPage projects={projects} p={p} language={language} />,
+    bareFront: true,
+  }];
   for (let i = 0; i < pages.length; i += 2) leaves.push({ front: pages[i], back: pages[i + 1] });
 
+  // Fechado, o livro fica centralizado (só a capa); ao abrir, desliza para mostrar as duas páginas
+  const [coverStart, coverEnd] = leafRange(0, leaves.length);
+  const bookX = useTransform(progress, [coverStart, coverEnd], ['-25%', '0%']);
+  const spineOpacity = useTransform(progress, [coverStart, coverEnd], [0, 1]);
+
   return (
-    <div ref={bookRef} className="relative" style={{ height: `${(leaves.length + 1) * 100}vh` }}>
+    <div ref={bookRef} className="relative" style={{ height: `${(leaves.length * 0.85 + 1) * 100}vh` }}>
       <div className="sticky top-0 h-screen flex items-center pt-20 pb-6">
         <div className="relative w-full max-w-6xl mx-auto px-6">
-          <div className="relative [perspective:2400px]" style={{ height: 'min(640px, calc(100vh - 150px))' }}>
-            {/* Página esquerda fixa: abertura do livro */}
-            <div className="absolute top-0 left-0 w-1/2 h-full">
-              <BookPageShell side="left">
-                <div className="flex flex-col justify-between h-full p-10 xl:p-14">
-                  <div className="flex items-center justify-between">
-                    <span className="h-1.5 w-16 rounded-full bg-gradient-brand-strip" />
-                    <span className="px-3 py-1 rounded-full border badge-gradient-brand text-xs font-semibold tracking-widest">
-                      {padNumber(projects.length)} {p.countLabel}
-                    </span>
-                  </div>
-                  <div>
-                    <h2 className="text-5xl xl:text-6xl font-bold leading-[1.05] mb-6">
-                      {p.titlePrefix} <br />
-                      <span className="text-gradient-brand">{p.titleHighlight}</span>
-                    </h2>
-                    <p className="text-neutral-600 dark:text-muted text-lg max-w-sm">{p.subtitle}</p>
-                  </div>
-                  <div className="flex items-center gap-3 text-sm text-neutral-500 dark:text-muted">
-                    <ArrowDown className="w-4 h-4 text-brand animate-bounce" /> {p.scrollHint}
-                  </div>
-                </div>
-              </BookPageShell>
-            </div>
-
+          <motion.div className="relative [perspective:2400px]" style={{ x: bookX, height: 'min(640px, calc(100vh - 150px))' }}>
             {/* Página direita fixa: aparece quando todas as folhas já viraram */}
             <div className="absolute top-0 right-0 w-1/2 h-full">
               <BookPageShell side="right">
@@ -465,12 +589,12 @@ function ProjectsBook({ projects, t, language, onEnter, onLeave }) {
             </div>
 
             {leaves.map((leaf, i) => (
-              <BookLeaf key={i} index={i} count={leaves.length} progress={progress} front={leaf.front} back={leaf.back} />
+              <BookLeaf key={i} index={i} count={leaves.length} progress={progress} front={leaf.front} back={leaf.back} bareFront={leaf.bareFront} />
             ))}
 
             {/* Lombada */}
-            <div className="pointer-events-none absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-px bg-gradient-to-b from-transparent via-brand/40 to-transparent z-50" />
-          </div>
+            <motion.div style={{ opacity: spineOpacity }} className="pointer-events-none absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-px bg-gradient-to-b from-transparent via-brand/40 to-transparent z-50" />
+          </motion.div>
         </div>
       </div>
     </div>
@@ -911,38 +1035,8 @@ export default function App() {
             </p>
           </motion.div>
 
-          <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-6">
-            {t.differentials.items.map((diff, idx) => {
-              const DiffIcon = differentialIcons[idx];
-              return (
-                <motion.div
-                  key={idx}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: idx * 0.08, duration: 0.45 }}
-                  className="group relative text-left p-6 rounded-2xl border border-neutral-200/80 dark:border-white/10 bg-white/70 dark:bg-white/[0.03] backdrop-blur-sm hover:border-brand/40 hover:bg-white dark:hover:bg-white/[0.05] transition-all duration-300 shadow-sm hover:shadow-[0_10px_35px_rgba(107,16,8,0.10)]"
-                >
-                  <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-brand/0 to-transparent group-hover:via-brand/60 transition-colors" />
-
-                  <div className="flex items-start justify-between gap-4 mb-5">
-                    <div className="w-12 h-12 rounded-xl bg-brand/10 border border-brand/20 flex items-center justify-center text-brand group-hover:scale-105 transition-transform">
-                      <DiffIcon className="w-6 h-6" />
-                    </div>
-                    <span className="text-xs font-semibold tracking-[0.18em] text-neutral-400 dark:text-neutral-500">
-                      0{idx + 1}
-                    </span>
-                  </div>
-
-                  <h3 className="text-lg font-bold mb-2 group-hover:text-brand transition-colors">
-                    {diff.title}
-                  </h3>
-                  <p className="text-sm leading-relaxed text-neutral-600 dark:text-muted">
-                    {diff.desc}
-                  </p>
-                </motion.div>
-              );
-            })}
+          <div className="max-w-5xl mx-auto">
+            <LavaPath items={t.differentials.items} icons={differentialIcons} />
           </div>
         </div>
       </section>
