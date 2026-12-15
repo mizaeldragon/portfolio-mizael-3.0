@@ -1,6 +1,6 @@
 ﻿import React, { useState, useEffect, useRef } from 'react';
-import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
-import { Sun, Moon, Github, Linkedin, Mail, Code2, Monitor, Zap, Layout, ArrowRight, ExternalLink, CheckCircle, Server, Database, Plug, Layers, ShieldCheck } from 'lucide-react';
+import { motion, useScroll, useSpring, useTransform, useReducedMotion } from 'framer-motion';
+import { Sun, Moon, Github, Linkedin, Mail, Code2, Monitor, Zap, Layout, ArrowRight, ArrowDown, ExternalLink, CheckCircle, Server, Database, Plug, Layers, ShieldCheck } from 'lucide-react';
 // --- Variáveis de Animação ---
 const fadeInUp = {
   hidden: { opacity: 0, y: 50 },
@@ -25,7 +25,7 @@ const projectsData = [
     },
     techs: ['Vite','React', 'JS', 'Tailwind CSS', 'Scroll Reveal'],
     image: '/lp-mog.png',
-    demoUrl: 'https://single-pages-mognet.wekutu.easypanel.host/',
+    demoUrl: 'https://mognet.com.br/',
     repoUrl: '#',
   },
   {
@@ -122,6 +122,14 @@ const translations = {
       titleHighlight: 'Destaque',
       subtitle: 'Uma seleção dos meus trabalhos mais recentes e impactantes.',
       viewProject: 'Ver Projeto',
+      countLabel: 'projetos',
+      scrollHint: 'Role para folhear',
+      closingTitle: 'Seu projeto pode ser o próximo.',
+      closingText: 'Do site institucional ao sistema completo, vamos tirar a sua ideia do papel.',
+      closingCta: 'Entrar em Contato',
+      githubTitle: 'Mais código no GitHub',
+      githubText: 'Repositórios, estudos e projetos em andamento.',
+      githubCta: 'Ver GitHub',
     },
     differentials: {
       badge: 'Diferenciais',
@@ -180,6 +188,14 @@ const translations = {
       titleHighlight: 'Projects',
       subtitle: 'A selection of my most recent and impactful work.',
       viewProject: 'View Project',
+      countLabel: 'projects',
+      scrollHint: 'Scroll to turn the pages',
+      closingTitle: 'Your project could be next.',
+      closingText: 'From institutional websites to complete systems, let’s bring your idea to life.',
+      closingCta: 'Get in Touch',
+      githubTitle: 'More code on GitHub',
+      githubText: 'Repositories, studies and projects in progress.',
+      githubCta: 'View GitHub',
     },
     differentials: {
       badge: 'Differentials',
@@ -278,6 +294,178 @@ function ProjectCard({ project, idx, total, progress, language, onEnter, onLeave
     </motion.div>
   );
 }
+// --- Livro de projetos (desktop): cada folha vira conforme o scroll ---
+const padNumber = (n) => String(n).padStart(2, '0');
+
+function BookPageShell({ side, children }) {
+  return (
+    <div className={`relative h-full overflow-hidden bg-white dark:bg-surface border border-neutral-200 dark:border-graphite ${side === 'left' ? 'rounded-l-2xl border-r-0' : 'rounded-r-2xl border-l-0'}`}>
+      {children}
+      {/* Sombra da lombada */}
+      <div className={`pointer-events-none absolute inset-y-0 w-14 from-black/15 dark:from-black/60 to-transparent ${side === 'left' ? 'right-0 bg-gradient-to-l' : 'left-0 bg-gradient-to-r'}`} />
+    </div>
+  );
+}
+
+function BookProjectPage({ project, number, total, language, viewProjectLabel, onEnter, onLeave }) {
+  return (
+    <div className="flex flex-col h-full">
+      <div className="relative flex-1 min-h-0 bg-neutral-200 dark:bg-white/10 overflow-hidden">
+        <img src={project.image} alt={project.title[language]} className="w-full h-full object-cover object-top" loading="lazy" draggable={false} />
+        <span className="absolute top-4 right-4 px-3 py-1 rounded-full border border-brand/70 bg-dark/60 backdrop-blur-sm text-white text-xs font-semibold tracking-widest">
+          {padNumber(number)}/{padNumber(total)}
+        </span>
+      </div>
+      <div className="p-7 xl:p-8">
+        <h3 className="text-2xl font-bold mb-2 text-gradient-brand">{project.title[language]}</h3>
+        <p className="text-neutral-600 dark:text-muted text-sm mb-4 line-clamp-2">{project.description[language]}</p>
+        <div className="flex flex-wrap gap-2 mb-5">
+          {project.techs.map((tech) => (
+            <span key={tech} className="px-3 py-1 text-xs rounded-full bg-neutral-100 dark:bg-white/10 text-neutral-600 dark:text-neutral-300">
+              {tech}
+            </span>
+          ))}
+        </div>
+        <a
+          href={project.demoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onMouseEnter={onEnter}
+          onMouseLeave={onLeave}
+          className="block text-center py-2 badge-gradient-brand hover-gradient-brand text-black dark:text-white rounded-lg font-medium transition-colors border"
+        >
+          {viewProjectLabel}
+        </a>
+      </div>
+    </div>
+  );
+}
+
+function BookTextPage({ kicker, title, text, cta, href, external, onEnter, onLeave }) {
+  return (
+    <div className="flex flex-col justify-center h-full p-10 xl:p-14">
+      <span className="h-1.5 w-16 rounded-full bg-gradient-brand-strip mb-8" />
+      {kicker && <span className="text-xs font-semibold tracking-[0.2em] uppercase text-neutral-500 dark:text-muted mb-4">{kicker}</span>}
+      <h3 className="text-4xl xl:text-5xl font-bold leading-[1.08] mb-5">{title}</h3>
+      <p className="text-neutral-600 dark:text-muted text-lg mb-10 max-w-sm">{text}</p>
+      <a
+        href={href}
+        {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+        onMouseEnter={onEnter}
+        onMouseLeave={onLeave}
+        className="self-start px-7 py-3 bg-gradient-brand text-white font-semibold rounded-lg hover:brightness-110 hover:shadow-[0_0_22px_rgba(229,43,14,0.42)] transition-all duration-300 inline-flex items-center gap-2"
+      >
+        {cta} <ArrowRight className="w-5 h-5" />
+      </a>
+    </div>
+  );
+}
+
+function BookLeaf({ index, count, progress, front, back }) {
+  // Cada folha vira dentro da sua fatia do scroll, com uma pausa no início e no fim
+  const slice = 0.84 / count;
+  const start = 0.08 + index * slice;
+  const end = start + slice * 0.8;
+  const rotateY = useTransform(progress, [start, end], [0, -180]);
+  // Antes de virar: as primeiras folhas ficam por cima. Depois: as últimas viradas ficam por cima.
+  const zIndex = useTransform(rotateY, (r) => (r < -90 ? 20 + index : 20 + count - index));
+  const frontShade = useTransform(rotateY, [0, -90], [0, 0.5]);
+  const backShade = useTransform(rotateY, [-90, -180], [0.5, 0]);
+  const frontPointer = useTransform(rotateY, (r) => (r > -90 ? 'auto' : 'none'));
+  const backPointer = useTransform(rotateY, (r) => (r <= -90 ? 'auto' : 'none'));
+  const faceClass = 'absolute inset-0 [backface-visibility:hidden] [-webkit-backface-visibility:hidden]';
+
+  return (
+    <motion.div
+      className="absolute top-0 right-0 w-1/2 h-full [transform-style:preserve-3d]"
+      style={{ rotateY, zIndex, transformOrigin: 'left center' }}
+    >
+      <motion.div className={faceClass} style={{ pointerEvents: frontPointer }}>
+        <BookPageShell side="right">{front}</BookPageShell>
+        <motion.div className="absolute inset-0 rounded-r-2xl bg-black pointer-events-none" style={{ opacity: frontShade }} />
+      </motion.div>
+      <motion.div className={faceClass} style={{ rotateY: 180, pointerEvents: backPointer }}>
+        <BookPageShell side="left">{back}</BookPageShell>
+        <motion.div className="absolute inset-0 rounded-l-2xl bg-black pointer-events-none" style={{ opacity: backShade }} />
+      </motion.div>
+    </motion.div>
+  );
+}
+
+function ProjectsBook({ projects, t, language, onEnter, onLeave }) {
+  const bookRef = useRef(null);
+  const { scrollYProgress } = useScroll({ target: bookRef, offset: ['start start', 'end end'] });
+  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 28, mass: 0.4 });
+  const p = t.projects;
+
+  const githubPage = (
+    <BookTextPage title={p.githubTitle} text={p.githubText} cta={p.githubCta} href="https://github.com/mizaeldragon" external onEnter={onEnter} onLeave={onLeave} />
+  );
+  const pages = [
+    ...projects.map((project, i) => (
+      <BookProjectPage key={project.id} project={project} number={i + 1} total={projects.length} language={language} viewProjectLabel={p.viewProject} onEnter={onEnter} onLeave={onLeave} />
+    )),
+    <BookTextPage key="closing" title={p.closingTitle} text={p.closingText} cta={p.closingCta} href="#contato" onEnter={onEnter} onLeave={onLeave} />,
+  ];
+  // Com número ímpar de páginas, o GitHub fecha a última folha; senão ele fica na página de baixo
+  const githubInLeaves = pages.length % 2 === 1;
+  if (githubInLeaves) pages.push(<React.Fragment key="github">{githubPage}</React.Fragment>);
+  const leaves = [];
+  for (let i = 0; i < pages.length; i += 2) leaves.push({ front: pages[i], back: pages[i + 1] });
+
+  return (
+    <div ref={bookRef} className="relative" style={{ height: `${(leaves.length + 1) * 100}vh` }}>
+      <div className="sticky top-0 h-screen flex items-center pt-20 pb-6">
+        <div className="relative w-full max-w-6xl mx-auto px-6">
+          <div className="relative [perspective:2400px]" style={{ height: 'min(640px, calc(100vh - 150px))' }}>
+            {/* Página esquerda fixa: abertura do livro */}
+            <div className="absolute top-0 left-0 w-1/2 h-full">
+              <BookPageShell side="left">
+                <div className="flex flex-col justify-between h-full p-10 xl:p-14">
+                  <div className="flex items-center justify-between">
+                    <span className="h-1.5 w-16 rounded-full bg-gradient-brand-strip" />
+                    <span className="px-3 py-1 rounded-full border badge-gradient-brand text-xs font-semibold tracking-widest">
+                      {padNumber(projects.length)} {p.countLabel}
+                    </span>
+                  </div>
+                  <div>
+                    <h2 className="text-5xl xl:text-6xl font-bold leading-[1.05] mb-6">
+                      {p.titlePrefix} <br />
+                      <span className="text-gradient-brand">{p.titleHighlight}</span>
+                    </h2>
+                    <p className="text-neutral-600 dark:text-muted text-lg max-w-sm">{p.subtitle}</p>
+                  </div>
+                  <div className="flex items-center gap-3 text-sm text-neutral-500 dark:text-muted">
+                    <ArrowDown className="w-4 h-4 text-brand animate-bounce" /> {p.scrollHint}
+                  </div>
+                </div>
+              </BookPageShell>
+            </div>
+
+            {/* Página direita fixa: aparece quando todas as folhas já viraram */}
+            <div className="absolute top-0 right-0 w-1/2 h-full">
+              <BookPageShell side="right">
+                {githubInLeaves ? (
+                  <div className="flex items-center justify-center h-full">
+                    <img src="/m-degrade.png" alt="" className="w-24 opacity-20" draggable={false} />
+                  </div>
+                ) : githubPage}
+              </BookPageShell>
+            </div>
+
+            {leaves.map((leaf, i) => (
+              <BookLeaf key={i} index={i} count={leaves.length} progress={progress} front={leaf.front} back={leaf.back} />
+            ))}
+
+            {/* Lombada */}
+            <div className="pointer-events-none absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-px bg-gradient-to-b from-transparent via-brand/40 to-transparent z-50" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   // --- Estados ---
   const [isDark, setIsDark] = useState(true);
@@ -296,6 +484,7 @@ export default function App() {
   const projectsSectionRef = useRef(null);
   const { scrollYProgress: projectsProgress } = useScroll({ target: projectsSectionRef, offset: ['start end', 'end start'] });
   const t = translations[language];
+  const reduceMotion = useReducedMotion();
   const differentialIcons = [Code2, Layers, Zap, ShieldCheck];
 
   const applyTheme = (darkMode) => {
@@ -650,10 +839,19 @@ export default function App() {
       </section>
 
       {/* --- 4. Projetos Principais --- */}
-      <section id="projetos" ref={projectsSectionRef} className="py-24 relative">
+      <section id="projetos" ref={projectsSectionRef} className="py-24 lg:py-0 relative">
         {/* Background sutil para diferenciar a seção */}
         <div className="absolute inset-0 bg-neutral-100/50 dark:bg-white/[0.02] -z-10" />
-        <div className="max-w-7xl mx-auto px-6">
+
+        {/* Desktop: livro que folheia com o scroll */}
+        {!reduceMotion && (
+          <div className="hidden lg:block">
+            <ProjectsBook projects={projectsData} t={t} language={language} onEnter={handleMouseEnter} onLeave={handleMouseLeave} />
+          </div>
+        )}
+
+        {/* Mobile (ou movimento reduzido): grade de cards */}
+        <div className={`max-w-7xl mx-auto px-6 ${reduceMotion ? 'lg:py-24' : 'lg:hidden'}`}>
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp} className="text-center mb-16">
             <h2 className="text-3xl md:text-5xl font-bold mb-4">{t.projects.titlePrefix} <span className="text-gradient-brand">{t.projects.titleHighlight}</span></h2>
             <p className="text-neutral-600 dark:text-muted max-w-2xl mx-auto">{t.projects.subtitle}</p>
