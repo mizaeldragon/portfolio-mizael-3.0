@@ -1,5 +1,5 @@
-﻿import React, { useState, useEffect, useRef } from 'react';
-import { motion, useScroll, useSpring, useTransform, useReducedMotion, useMotionValue } from 'framer-motion';
+﻿import React, { useState, useEffect, useRef, useId } from 'react';
+import { motion, useScroll, useSpring, useTransform, useReducedMotion, useMotionValue, useMotionValueEvent } from 'framer-motion';
 import { Sun, Moon, Github, Linkedin, Mail, Code2, Monitor, Zap, Layout, ArrowRight, ArrowDown, ExternalLink, CheckCircle, Server, Database, Plug, Layers, ShieldCheck } from 'lucide-react';
 // --- Variáveis de Animação ---
 const fadeInUp = {
@@ -300,31 +300,60 @@ function ProjectCard({ project, idx, total, progress, language, onEnter, onLeave
     </motion.div>
   );
 }
-// --- Caminho de lava (Diferenciais): a lava escorre com o scroll e acende cada etapa ---
-function LavaStep({ item, idx, count, progress, Icon }) {
-  const point = (idx + 0.5) / count;
+// --- Rio de lava (Diferenciais): a lava serpenteia entre os cards conforme o scroll ---
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+
+// Curva suave passando por todos os pontos, com tangente vertical em cada um (formato de "S")
+function buildRiverPath(points) {
+  if (!points.length) return '';
+  let d = `M ${points[0].x} ${points[0].y}`;
+  for (let i = 1; i < points.length; i += 1) {
+    const p = points[i - 1];
+    const q = points[i];
+    const dy = (q.y - p.y) / 2;
+    d += ` C ${p.x} ${p.y + dy}, ${q.x} ${q.y - dy}, ${q.x} ${q.y}`;
+  }
+  return d;
+}
+
+function LavaStep({ item, idx, progress, threshold, Icon, nodeRef }) {
   const isLeft = idx % 2 === 0;
-  const appear = useTransform(progress, [point - 0.12, point], [0, 1]);
-  const x = useTransform(appear, [0, 1], [isLeft ? -40 : 40, 0]);
-  const y = useTransform(appear, [0, 1], [20, 0]);
-  const ignite = useTransform(progress, [point - 0.03, point + 0.01], [0, 1]);
-  const coreScale = useTransform(ignite, [0, 1], [0.3, 1]);
+  // Card surge do desfoque um pouco antes da lava chegar
+  const appear = useTransform(progress, [threshold - 0.1, threshold - 0.01], [0, 1]);
+  const x = useTransform(appear, [0, 1], [isLeft ? -50 : 50, 0]);
+  const y = useTransform(appear, [0, 1], [30, 0]);
+  const blur = useTransform(appear, (a) => `blur(${(1 - a) * 8}px)`);
+  // Quando a lava encosta: acende, esquenta e depois esfria um pouco
+  const ignite = useTransform(progress, [threshold - 0.012, threshold + 0.004], [0, 1]);
+  const heat = useTransform(progress, [threshold - 0.012, threshold + 0.02, threshold + 0.16], [0, 1, 0.28]);
+  const cardShadow = useTransform(heat, (h) => `0 0 ${12 + 48 * h}px rgba(229,43,14,${0.5 * h}), inset 0 0 ${36 * h}px rgba(255,90,0,${0.16 * h})`);
+  const borderColor = useTransform(heat, (h) => `rgba(229,43,14,${0.12 + 0.6 * h})`);
+  const ringShadow = useTransform(heat, (h) => `0 0 ${8 + 28 * h}px rgba(255,90,0,${0.75 * h})`);
+  const coreScale = useTransform(ignite, [0, 1], [0.2, 1]);
 
   return (
-    <div className="relative grid grid-cols-[2.5rem_1fr] md:grid-cols-[1fr_5rem_1fr] items-center gap-x-4 md:gap-x-0">
-      {/* Ponto do caminho que acende quando a lava chega */}
-      <div className="col-start-1 row-start-1 md:col-start-2 justify-self-center relative w-10 h-10 rounded-full border border-neutral-300 dark:border-graphite bg-ice dark:bg-dark flex items-center justify-center z-10">
+    <div className="relative grid grid-cols-[2.5rem_1fr] md:grid-cols-[1fr_12rem_1fr] items-center gap-x-4 md:gap-x-0">
+      {/* Cratera onde a lava encosta no card */}
+      <motion.div
+        ref={nodeRef}
+        className={`absolute top-1/2 left-5 ${isLeft ? 'md:left-[calc(50%-6rem)]' : 'md:left-[calc(50%+6rem)]'} -translate-x-1/2 -translate-y-1/2 w-11 h-11 rounded-full border border-neutral-300 dark:border-graphite bg-ice dark:bg-dark flex items-center justify-center z-20`}
+        style={{ boxShadow: ringShadow }}
+      >
         <motion.span
-          className="w-4 h-4 rounded-full bg-[radial-gradient(circle,#FFC247_0%,#FF5A00_45%,#E52B0E_100%)] shadow-[0_0_14px_rgba(229,43,14,0.9),0_0_30px_rgba(255,90,0,0.45)]"
+          className="w-4 h-4 rounded-full bg-[radial-gradient(circle,#FFF3D6_0%,#FFC247_30%,#FF5A00_60%,#E52B0E_100%)]"
           style={{ opacity: ignite, scale: coreScale }}
         />
-      </div>
+      </motion.div>
 
       <motion.div
-        style={{ opacity: appear, x, y }}
-        className={`col-start-2 row-start-1 ${isLeft ? 'md:col-start-1 md:justify-self-end' : 'md:col-start-3 md:justify-self-start'} w-full max-w-md group relative text-left p-6 rounded-2xl border border-neutral-200/80 dark:border-white/10 bg-white/80 dark:bg-surface/80 backdrop-blur-sm hover:border-brand/40 transition-colors duration-300 shadow-sm hover:shadow-[0_10px_35px_rgba(107,16,8,0.18)]`}
+        style={{ opacity: appear, x, y, filter: blur, boxShadow: cardShadow, borderColor }}
+        className={`col-start-2 row-start-1 ${isLeft ? 'md:col-start-1 md:justify-self-end md:mr-8' : 'md:col-start-3 md:justify-self-start md:ml-8'} w-full max-w-md group relative text-left p-6 rounded-2xl border bg-white/90 dark:bg-surface/90`}
       >
-        <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-brand/0 to-transparent group-hover:via-brand/60 transition-colors" />
+        {/* Filete de lava na borda virada para o rio */}
+        <motion.span
+          className={`absolute top-5 bottom-5 w-[3px] rounded-full bg-lava animate-lava-flow left-0 ${isLeft ? 'md:left-auto md:right-0' : ''}`}
+          style={{ scaleY: ignite }}
+        />
         <div className="flex items-start justify-between gap-4 mb-5">
           <div className="w-12 h-12 rounded-xl bg-brand/10 border border-brand/20 flex items-center justify-center text-brand group-hover:scale-105 transition-transform">
             <Icon className="w-6 h-6" />
@@ -341,34 +370,155 @@ function LavaStep({ item, idx, count, progress, Icon }) {
 }
 
 function LavaPath({ items, icons }) {
+  const uid = useId().replace(/:/g, '');
+  const wrapRef = useRef(null);
+  const svgRef = useRef(null);
   const pathRef = useRef(null);
+  const nodeRefs = useRef([]);
+  const [geo, setGeo] = useState({ w: 1, h: 1, d: '', thresholds: items.map((_, i) => (i + 0.5) / items.length) });
+
   const reduceMotion = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: pathRef, offset: ['start 70%', 'end 55%'] });
-  const smooth = useSpring(scrollYProgress, { stiffness: 120, damping: 26, mass: 0.4 });
+  const { scrollYProgress } = useScroll({ target: wrapRef, offset: ['start 65%', 'end 65%'] });
+  const smooth = useSpring(scrollYProgress, { stiffness: 110, damping: 24, mass: 0.4 });
   const full = useMotionValue(1);
   const progress = reduceMotion ? full : smooth;
-  const lavaHeight = useTransform(progress, (v) => `${Math.min(1, Math.max(0, v)) * 100}%`);
-  const headOpacity = useTransform(progress, [0, 0.02, 0.97, 1], [0, 1, 1, 0]);
+  const headX = useMotionValue(0);
+  const headY = useMotionValue(0);
+  const headOpacity = useTransform(progress, [0, 0.01, 0.985, 1], [0, 1, 1, 0]);
+
+  // Mede a posição real das crateras e traça o rio passando por elas
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    const svg = svgRef.current;
+    if (!wrap || !svg) return undefined;
+
+    const measure = () => {
+      const box = wrap.getBoundingClientRect();
+      const w = box.width;
+      const h = box.height;
+      const isDesktop = window.matchMedia('(min-width: 768px)').matches;
+      const anchors = nodeRefs.current.filter(Boolean).map((el) => {
+        const r = el.getBoundingClientRect();
+        return { x: r.left + r.width / 2 - box.left, y: r.top + r.height / 2 - box.top };
+      });
+      if (!anchors.length) return;
+
+      const axisX = isDesktop ? w / 2 : anchors[0].x;
+      const points = [{ x: axisX, y: 0 }];
+      const anchorIndex = [];
+      anchors.forEach((a, i) => {
+        const prev = points[points.length - 1];
+        // No mobile o rio é estreito: um meandro entre as crateras para continuar serpenteando
+        if (!isDesktop) points.push({ x: a.x + (i % 2 === 0 ? 14 : -10), y: (prev.y + a.y) / 2 });
+        anchorIndex.push(points.length);
+        points.push(a);
+      });
+      if (!isDesktop) points.push({ x: axisX + 12, y: (anchors[anchors.length - 1].y + h) / 2 });
+      points.push({ x: axisX, y: h });
+
+      const d = buildRiverPath(points);
+      const probe = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      svg.appendChild(probe);
+      probe.setAttribute('d', d);
+      const total = probe.getTotalLength() || 1;
+      const thresholds = anchorIndex.map((pi) => {
+        probe.setAttribute('d', buildRiverPath(points.slice(0, pi + 1)));
+        return probe.getTotalLength() / total;
+      });
+      probe.remove();
+      setGeo({ w, h, d, thresholds });
+    };
+
+    // O ResizeObserver já dispara uma vez ao observar, e de novo a cada mudança de tamanho
+    const ro = new ResizeObserver(measure);
+    ro.observe(wrap);
+    return () => ro.disconnect();
+  }, [items]);
+
+  const placeHead = (v) => {
+    const el = pathRef.current;
+    if (!el || !geo.d) return;
+    const pt = el.getPointAtLength(clamp01(v) * el.getTotalLength());
+    headX.set(pt.x);
+    headY.set(pt.y);
+  };
+  useMotionValueEvent(progress, 'change', placeHead);
+  useEffect(() => {
+    placeHead(progress.get());
+  });
+
+  const gradId = `lava-grad-${uid}`;
+  const glowId = `lava-glow-${uid}`;
+  const maskId = `lava-mask-${uid}`;
 
   return (
-    <div ref={pathRef} className="relative py-6">
-      {/* Trilho do caminho */}
-      <div className="absolute top-0 bottom-0 left-5 md:left-1/2 -translate-x-1/2 w-[3px] rounded-full bg-neutral-200 dark:bg-white/[0.07]" />
-      {/* Lava escorrendo */}
-      <motion.div
-        className="absolute top-0 left-5 md:left-1/2 -translate-x-1/2 w-[5px] rounded-full bg-lava animate-lava-flow shadow-[0_0_12px_rgba(229,43,14,0.75),0_0_30px_rgba(255,90,0,0.35)]"
-        style={{ height: lavaHeight }}
+    <div ref={wrapRef} className="relative py-12">
+      <svg
+        ref={svgRef}
+        className="absolute inset-0 w-full h-full overflow-visible pointer-events-none"
+        viewBox={`0 0 ${geo.w} ${geo.h}`}
+        preserveAspectRatio="none"
+        aria-hidden="true"
       >
-        {/* Brasa na ponta */}
-        <motion.span
-          className="absolute left-1/2 top-full w-5 h-5 rounded-full bg-[radial-gradient(circle,#FFF3D6_0%,#FFC247_30%,#FF5A00_60%,#E52B0E_100%)] shadow-[0_0_18px_6px_rgba(255,90,0,0.55),0_0_40px_10px_rgba(229,43,14,0.35)] animate-ember-pulse"
-          style={{ opacity: headOpacity }}
-        />
+        <defs>
+          {/* Faixas de lava que descem pelo rio */}
+          <linearGradient id={gradId} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="260" spreadMethod="repeat">
+            <stop offset="0%" stopColor="#6B1008" />
+            <stop offset="25%" stopColor="#E52B0E" />
+            <stop offset="45%" stopColor="#FF5A00" />
+            <stop offset="50%" stopColor="#FFC247" />
+            <stop offset="55%" stopColor="#FF5A00" />
+            <stop offset="75%" stopColor="#E52B0E" />
+            <stop offset="100%" stopColor="#6B1008" />
+            {!reduceMotion && (
+              <animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="0 260" dur="2.6s" repeatCount="indefinite" />
+            )}
+          </linearGradient>
+          <filter id={glowId} x="-50%" y="-10%" width="200%" height="120%">
+            <feGaussianBlur stdDeviation="9" />
+          </filter>
+          {/* Só mostra a lava até onde o scroll já levou */}
+          <mask id={maskId} maskUnits="userSpaceOnUse" x="-200" y="-200" width={geo.w + 400} height={geo.h + 400}>
+            <motion.path d={geo.d} fill="none" stroke="white" strokeWidth="90" strokeLinecap="round" style={{ pathLength: progress }} />
+          </mask>
+        </defs>
+
+        {/* Canal resfriado: a rota que a lava ainda vai percorrer */}
+        <path d={geo.d} fill="none" strokeWidth="2" strokeDasharray="2 12" strokeLinecap="round" className="stroke-neutral-300 dark:stroke-white/10" />
+
+        <g mask={`url(#${maskId})`}>
+          <path d={geo.d} fill="none" stroke="#E52B0E" strokeWidth="26" opacity="0.45" filter={`url(#${glowId})`} />
+          <path d={geo.d} fill="none" stroke={`url(#${gradId})`} strokeWidth="7" strokeLinecap="round" />
+          <path d={geo.d} fill="none" stroke="#FFF3D6" strokeWidth="1.6" strokeDasharray="1 24" strokeLinecap="round" opacity="0.9" className="animate-lava-sparkle motion-reduce:animate-none" />
+        </g>
+
+        <path ref={pathRef} d={geo.d} fill="none" stroke="none" />
+      </svg>
+
+      {/* Ponta da lava: halo de calor, brasa e faíscas subindo */}
+      <motion.div className="absolute left-0 top-0 z-30 pointer-events-none" style={{ x: headX, y: headY, opacity: headOpacity }}>
+        <div className="absolute w-72 h-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,90,0,0.22)_0%,rgba(229,43,14,0.08)_40%,transparent_68%)]" />
+        <span className="absolute w-5 h-5 rounded-full bg-[radial-gradient(circle,#FFF3D6_0%,#FFC247_30%,#FF5A00_60%,#E52B0E_100%)] shadow-[0_0_18px_6px_rgba(255,90,0,0.55),0_0_44px_12px_rgba(229,43,14,0.35)] animate-ember-pulse" />
+        {[-14, 9, -6, 16, -18, 5].map((dx, i) => (
+          <span
+            key={i}
+            className="absolute w-1.5 h-1.5 rounded-full bg-ember shadow-[0_0_6px_2px_rgba(255,194,71,0.7)] animate-ember-rise motion-reduce:hidden"
+            style={{ '--dx': `${dx}px`, animationDelay: `${i * 0.22}s` }}
+          />
+        ))}
       </motion.div>
 
-      <div className="relative space-y-10 md:space-y-6">
+      <div className="relative space-y-16 md:space-y-12">
         {items.map((item, idx) => (
-          <LavaStep key={idx} item={item} idx={idx} count={items.length} progress={progress} Icon={icons[idx]} />
+          <LavaStep
+            key={idx}
+            item={item}
+            idx={idx}
+            progress={progress}
+            threshold={geo.thresholds[idx] ?? (idx + 0.5) / items.length}
+            Icon={icons[idx]}
+            nodeRef={(el) => { nodeRefs.current[idx] = el; }}
+          />
         ))}
       </div>
     </div>
