@@ -1191,9 +1191,17 @@ function Hero({ t, onEnter, onLeave, language }) {
 
         {/* Convite para rolar: some assim que a lava começa a cair */}
         {!reduceMotion && (
-          <div ref={hintRef} className="absolute bottom-8 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-2 pointer-events-none">
-            <span className="text-[11px] font-semibold tracking-[0.3em] uppercase text-neutral-500 dark:text-muted">{t.hero.scrollHint}</span>
-            <ArrowDown className="w-5 h-5 text-brand animate-bounce" />
+          <div ref={hintRef} className="absolute bottom-6 sm:bottom-10 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-3 pointer-events-none">
+            {/* Brilho de lava atrás do convite */}
+            <span className="absolute left-1/2 top-6 -translate-x-1/2 w-40 h-24 rounded-full bg-brand/25 dark:bg-brand/30 blur-2xl animate-lava-breathe" />
+            {/* Mouse com uma gota de lava rolando */}
+            <span className="relative flex justify-center w-8 h-12 rounded-full border-2 border-brand/80 bg-white/60 dark:bg-black/40 backdrop-blur-sm shadow-[0_0_18px_rgba(229,43,14,0.55)]">
+              <span className="absolute top-2 w-2 h-3 rounded-full bg-gradient-to-b from-ember via-brand-light to-brand shadow-[0_0_8px_rgba(255,90,0,0.9)] animate-scroll-drop motion-reduce:animate-none" />
+            </span>
+            <span className="relative px-4 py-1.5 rounded-full border border-brand/40 bg-white/70 dark:bg-black/50 backdrop-blur-sm whitespace-nowrap text-xs sm:text-sm font-bold tracking-[0.22em] sm:tracking-[0.3em] uppercase text-neutral-900 dark:text-white shadow-[0_0_24px_-4px_rgba(229,43,14,0.6)]">
+              {t.hero.scrollHint}
+            </span>
+            <ArrowDown className="relative w-6 h-6 text-brand drop-shadow-[0_0_6px_rgba(229,43,14,0.8)] animate-bounce" />
           </div>
         )}
       </div>
