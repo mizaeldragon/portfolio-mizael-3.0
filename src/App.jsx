@@ -521,7 +521,7 @@ const padNumber = (n) => String(n).padStart(2, '0');
 // Faixa de lava no topo da seção de projetos
 function LavaRift() {
   return (
-    <div className="absolute inset-x-0 top-14 sm:top-0 h-[260px] sm:h-[420px] lg:h-[560px] pointer-events-none select-none" aria-hidden="true">
+    <div className="absolute inset-x-0 top-0 h-[210px] sm:h-[360px] lg:h-[430px] pointer-events-none select-none" aria-hidden="true">
       <img
         src="/lava-projetos-light.webp"
         alt=""
@@ -549,7 +549,8 @@ function LavaRift() {
         />
       ))}
 
-      {/* Funde a imagem com o fundo da seção */}
+      {/* Funde a imagem com o fundo da seção, em cima e embaixo */}
+      <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-ice dark:from-[#050505] to-transparent" />
       <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-ice dark:to-[#050505]" />
     </div>
   );
@@ -663,10 +664,12 @@ function ProjectsShowcase({ projects, language, p, onEnter, onLeave }) {
       style={{ height: `${(n - 1) * 70 + 100}vh` }}
       className="relative bg-ice dark:bg-[#050505] text-neutral-900 dark:text-white"
     >
-      <div className="sticky top-0 h-screen overflow-hidden flex flex-col">
+      <div className="sticky top-0 h-screen overflow-hidden flex flex-col justify-center pt-20 pb-6">
+        {/* Lava + conteúdo andam juntos, centralizados na tela */}
+        <div className="relative w-full pt-[92px] sm:pt-[170px] lg:pt-[200px]">
         <LavaRift />
 
-        <div className="relative flex-1 max-w-7xl w-full mx-auto px-6 pt-24 pb-8 lg:pt-28 grid lg:grid-cols-[0.8fr_1.7fr] content-center gap-8 lg:gap-6 items-center">
+        <div className="relative max-w-7xl w-full mx-auto px-6 grid lg:grid-cols-[0.8fr_1.7fr] gap-5 sm:gap-8 lg:gap-6 items-center">
           <div className="relative z-40 text-center lg:text-left">
             <div className="inline-flex items-center gap-2.5 mb-3 lg:mb-5">
               <span className="w-2 h-2 rounded-full bg-brand-light shadow-[0_0_10px_2px_rgba(255,90,0,0.8)]" />
@@ -691,7 +694,7 @@ function ProjectsShowcase({ projects, language, p, onEnter, onLeave }) {
           <div className="min-w-0">
             <div
               style={{ perspective: '1400px' }}
-              className="relative h-[380px] sm:h-[420px] [transform-style:preserve-3d]"
+              className="relative h-[380px] sm:h-[420px]"
             >
               {/* Brilho de lava embaixo do card ativo */}
               <div className="absolute left-1/2 -translate-x-1/2 -bottom-10 w-[70%] h-20 rounded-full bg-brand/20 dark:bg-brand/35 blur-3xl pointer-events-none" />
@@ -712,7 +715,7 @@ function ProjectsShowcase({ projects, language, p, onEnter, onLeave }) {
             </div>
 
             {/* Progresso: contador + pontinhos */}
-            <div className="mt-8 lg:mt-12 flex items-center justify-center gap-4">
+            <div className="mt-6 sm:mt-8 lg:mt-12 flex items-center justify-center gap-4">
               <span className="text-xs font-semibold tracking-[0.2em] text-neutral-600 dark:text-white/70 tabular-nums">{padNumber(active + 1)}</span>
               <div className="flex items-center gap-2">
                 {projects.map((project, i) => (
@@ -728,8 +731,9 @@ function ProjectsShowcase({ projects, language, p, onEnter, onLeave }) {
               </div>
               <span className="text-xs font-semibold tracking-[0.2em] text-neutral-400 dark:text-white/30 tabular-nums">{padNumber(n)}</span>
             </div>
-            <p className="mt-3 text-center text-[11px] tracking-[0.25em] uppercase text-neutral-400 dark:text-white/35">{p.scrollHint}</p>
+            <p className="hidden sm:block mt-3 text-center text-[11px] tracking-[0.25em] uppercase text-neutral-400 dark:text-white/35">{p.scrollHint}</p>
           </div>
+        </div>
         </div>
       </div>
     </section>
