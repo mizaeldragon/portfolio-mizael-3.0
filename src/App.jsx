@@ -302,7 +302,7 @@ function BookPageShell({ side, children }) {
     <div className={`relative h-full overflow-hidden bg-white dark:bg-surface border border-neutral-200 dark:border-graphite ${side === 'left' ? 'rounded-l-2xl border-r-0' : 'rounded-r-2xl border-l-0'}`}>
       {children}
       {/* Sombra da lombada */}
-      <div className={`pointer-events-none absolute inset-y-0 w-14 from-black/15 dark:from-black/60 to-transparent ${side === 'left' ? 'right-0 bg-gradient-to-l' : 'left-0 bg-gradient-to-r'}`} />
+      <div className={`pointer-events-none absolute inset-y-0 w-6 from-black/10 dark:from-black/45 to-transparent ${side === 'left' ? 'right-0 bg-gradient-to-l' : 'left-0 bg-gradient-to-r'}`} />
     </div>
   );
 }
@@ -310,13 +310,24 @@ function BookPageShell({ side, children }) {
 function BookProjectPage({ project, number, total, language, viewProjectLabel, onEnter, onLeave }) {
   return (
     <div className="flex flex-col h-full">
-      <div className="relative flex-1 min-h-0 bg-neutral-200 dark:bg-white/10 overflow-hidden">
-        <img src={project.image} alt={project.title[language]} className="w-full h-full object-cover object-top" loading="lazy" draggable={false} />
-        <span className="absolute top-4 right-4 px-3 py-1 rounded-full border border-brand/70 bg-dark/60 backdrop-blur-sm text-white text-xs font-semibold tracking-widest">
+      {/* Cabeçalho da página: traço editorial + numeração */}
+      <div className="flex items-center justify-between px-7 xl:px-8 pt-6">
+        <span className="h-1 w-10 rounded-full bg-gradient-brand-strip" />
+        <span className="px-3 py-1 rounded-full border badge-gradient-brand text-xs font-semibold tracking-widest">
           {padNumber(number)}/{padNumber(total)}
         </span>
       </div>
-      <div className="p-7 xl:p-8">
+      {/* Print inteiro, sem corte, centralizado no espaço disponível */}
+      <div className="flex-1 min-h-0 flex items-center justify-center px-7 xl:px-8 pt-5">
+        <img
+          src={project.image}
+          alt={project.title[language]}
+          className="block max-w-full max-h-full w-auto h-auto rounded-xl border border-neutral-200 dark:border-graphite shadow-[0_12px_30px_rgba(0,0,0,0.25)]"
+          loading="lazy"
+          draggable={false}
+        />
+      </div>
+      <div className="p-7 xl:p-8 pt-6 xl:pt-6">
         <h3 className="text-2xl font-bold mb-2 text-gradient-brand">{project.title[language]}</h3>
         <p className="text-neutral-600 dark:text-muted text-sm mb-4 line-clamp-2">{project.description[language]}</p>
         <div className="flex flex-wrap gap-2 mb-5">
