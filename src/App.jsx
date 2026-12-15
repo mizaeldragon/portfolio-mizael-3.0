@@ -103,6 +103,7 @@ const translations = {
       description: 'Do banco de dados à interface: desenvolvo aplicações web completas, com APIs seguras, dados bem estruturados e experiências rápidas e sofisticadas.',
       ctaProjects: 'Ver Projetos',
       ctaContact: 'Entrar em Contato',
+      scrollHint: 'Role para baixo',
     },
     about: {
       titlePrefix: 'Engenharia de',
@@ -168,6 +169,7 @@ const translations = {
       description: 'From database to interface: I build complete web applications with secure APIs, well-structured data and fast, refined experiences.',
       ctaProjects: 'View Projects',
       ctaContact: 'Get in Touch',
+      scrollHint: 'Scroll down',
     },
     about: {
       titlePrefix: 'End-to-End',
@@ -521,7 +523,7 @@ const padNumber = (n) => String(n).padStart(2, '0');
 // Faixa de lava no topo da seção de projetos
 function LavaRift() {
   return (
-    <div className="absolute inset-x-0 top-0 h-[210px] sm:h-[360px] lg:h-[430px] pointer-events-none select-none" aria-hidden="true">
+    <div className="absolute inset-x-0 -top-10 sm:-top-20 lg:-top-28 h-[210px] sm:h-[360px] lg:h-[430px] pointer-events-none select-none" aria-hidden="true">
       <img
         src="/lava-projetos-light.webp"
         alt=""
@@ -666,7 +668,7 @@ function ProjectsShowcase({ projects, language, p, onEnter, onLeave }) {
     >
       <div className="sticky top-0 h-screen overflow-hidden flex flex-col justify-center pt-20 pb-6">
         {/* Lava + conteúdo andam juntos, centralizados na tela */}
-        <div className="relative w-full pt-[92px] sm:pt-[170px] lg:pt-[200px]">
+        <div className="relative w-full pt-[92px] sm:pt-[170px] lg:pt-[210px]">
         <LavaRift />
 
         <div className="relative max-w-7xl w-full mx-auto px-6 grid lg:grid-cols-[0.8fr_1.7fr] gap-5 sm:gap-8 lg:gap-6 items-center">
@@ -735,6 +737,465 @@ function ProjectsShowcase({ projects, language, p, onEnter, onLeave }) {
           </div>
         </div>
         </div>
+      </div>
+    </section>
+  );
+}
+
+// --- Hero: cortina de lava que escorre com o scroll e vai revelando cada elemento ---
+const heroSmooth = (t) => t * t * (3 - 2 * t);
+const heroLerp = (a, b, t) => a + (b - a) * t;
+
+// Fios de lava que escorrem até cada elemento: ax = posição no elemento, a→b = quando a frente desce
+const HERO_FLOWS = [
+  { target: 'badge', ax: 0.5, a: 0.03, b: 0.14, w: 12 },
+  { target: 'avatar', ax: 0.5, a: 0.06, b: 0.36, w: 22 },
+  { target: 'avatar', ax: 0.28, a: 0.1, b: 0.4, w: 16 },
+  { target: 'avatar', ax: 0.74, a: 0.13, b: 0.42, w: 15 },
+  { target: 'title1', ax: 0.22, a: 0.12, b: 0.27, w: 18 },
+  { target: 'title1', ax: 0.72, a: 0.15, b: 0.3, w: 14 },
+  { target: 'title2', ax: 0.42, a: 0.2, b: 0.37, w: 18 },
+  { target: 'title2', ax: 0.86, a: 0.23, b: 0.4, w: 13 },
+  { target: 'desc', ax: 0.3, a: 0.32, b: 0.5, w: 12 },
+  { target: 'desc', ax: 0.78, a: 0.35, b: 0.52, w: 11 },
+  { target: 'ctas', ax: 0.25, a: 0.44, b: 0.6, w: 14 },
+  { target: 'ctas', ax: 0.75, a: 0.47, b: 0.62, w: 12 },
+  { target: 'social', ax: 0.5, a: 0.54, b: 0.68, w: 11 },
+];
+const HERO_KEYS = ['badge', 'avatar', 'title1', 'title2', 'desc', 'ctas', 'social'];
+const HERO_DRAIN = 0.12;
+
+// Gotas penduradas na cortina (decorativas): escorrem e se alongam devagar com o scroll
+function buildCurtain(count, small) {
+  return Array.from({ length: count }, (_, i) => {
+    const jitter = (((i * 73) % 11) / 11 - 0.5) * 0.5;
+    return {
+      x: (i + 0.5 + jitter) / count,
+      w: (small ? 11 : 16) + ((i * 37) % 5) * (small ? 2.5 : 4),
+      base: (small ? 12 : 22) + ((i * 53) % 7) * (small ? 4 : 9),
+      grow: (small ? 20 : 50) + ((i * 29) % 6) * (small ? 7 : 20),
+    };
+  });
+}
+
+// Desvio lateral de um fio de lava (serpenteia de acordo com a altura)
+const flowOffset = (y, w, seed) => Math.sin(y * 0.017 + seed) * w * 0.4 + Math.sin(y * 0.043 + seed * 2) * w * 0.15;
+
+// Contorno de um fio escorrendo: largo onde sai da faixa, corpo contínuo, frente um pouco mais cheia
+function flowOutline(x, top, bottom, w, seed, attach) {
+  if (bottom - top < 1) return 'M 0 0';
+  const N = Math.max(8, Math.min(28, Math.round((bottom - top) / 14)));
+  const left = [];
+  const right = [];
+  for (let k = 0; k <= N; k++) {
+    const t = k / N;
+    const y = top + (bottom - top) * t;
+    const fromTop = y - top;
+    const toEnd = bottom - y;
+    let wd = w * (1 - 0.12 * t);
+    if (attach && fromTop < 34) wd *= heroLerp(1.7, 1, heroSmooth(fromTop / 34));
+    if (toEnd < 22) wd *= heroLerp(1.15, 1, heroSmooth(toEnd / 22));
+    const cx = x + flowOffset(y, w, seed);
+    left.push(`${(cx - wd / 2).toFixed(1)} ${y.toFixed(1)}`);
+    right.push(`${(cx + wd / 2).toFixed(1)} ${y.toFixed(1)}`);
+  }
+  return `M ${left.join(' L ')} L ${right.reverse().join(' L ')} Z`;
+}
+
+// Faixa de lava presa embaixo do menu flutuante, com a borda de baixo irregular
+function buildNavBand(left, right, y, th) {
+  if (th < 0.5 || right - left < 10) return 'M 0 0';
+  const pts = [];
+  for (let x = left; x <= right; x += 24) {
+    const yb = y + th + Math.sin(x * 0.021) * th * 0.28 + Math.sin(x * 0.067 + 1.3) * th * 0.16;
+    pts.push(`${x.toFixed(1)} ${yb.toFixed(1)}`);
+  }
+  return `M ${left} ${y - 10} L ${right} ${y - 10} L ${pts.reverse().join(' L ')} Z`;
+}
+
+// Textura de ruído pronta (gerada uma vez) para as bolhas da lava, em vez de recalcular a cada quadro
+let heroNoiseTile = null;
+function getHeroNoiseTile() {
+  if (heroNoiseTile) return heroNoiseTile;
+  const size = 256;
+  const c = document.createElement('canvas');
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext('2d');
+  const small = document.createElement('canvas');
+  [[20, 1], [56, 0.5]].forEach(([n, alpha]) => {
+    small.width = n;
+    small.height = n;
+    const sctx = small.getContext('2d');
+    const img = sctx.createImageData(n, n);
+    for (let i = 0; i < n * n; i++) {
+      const val = Math.random() * 255;
+      img.data[i * 4] = val;
+      img.data[i * 4 + 1] = val;
+      img.data[i * 4 + 2] = val;
+      img.data[i * 4 + 3] = 255;
+    }
+    sctx.putImageData(img, 0, 0);
+    ctx.globalAlpha = alpha;
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(small, 0, 0, size, size);
+  });
+  heroNoiseTile = c.toDataURL();
+  return heroNoiseTile;
+}
+
+function Hero({ t, onEnter, onLeave, language }) {
+  const uid = useId().replace(/:/g, '');
+  const sectionRef = useRef(null);
+  const stageRef = useRef(null);
+  const targetRefs = useRef({});
+  const shapeEls = useRef({ curtain: [], flows: [] });
+  const filterRef = useRef(null);
+  const bandRef = useRef(null);
+  const hintRef = useRef(null);
+  const geoRef = useRef(null);
+  const [geo, setGeo] = useState(null);
+  const reduceMotion = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end end'] });
+  const progress = useSpring(scrollYProgress, { stiffness: 160, damping: 34, mass: 0.5 });
+
+  const setTarget = (key) => (el) => { targetRefs.current[key] = el; };
+  const setCurtain = (i, part) => (el) => {
+    const c = shapeEls.current.curtain;
+    if (!c[i]) c[i] = {};
+    c[i][part] = el;
+  };
+  const setFlow = (i, part) => (el) => {
+    const f = shapeEls.current.flows;
+    if (!f[i]) f[i] = {};
+    f[i][part] = el;
+  };
+
+  // Aplica o quadro atual direto no DOM (sem re-render a cada pixel de scroll)
+  const applyFrame = (v) => {
+    const g = geoRef.current;
+    const targets = targetRefs.current;
+    const S = shapeEls.current;
+    // A lava nasce embaixo do menu quando ele fica flutuante
+    const pill = document.querySelector('nav > div');
+    const pr = pill ? pill.getBoundingClientRect() : null;
+    const floating = window.scrollY > 30;
+    const ooze = floating ? heroSmooth(clamp01((v - 0.006) / 0.03)) : 0;
+    const y0 = pr ? pr.bottom - 2 : (g ? g.y0 : 0);
+    const bandL = pr ? pr.left + 16 : 0;
+    const bandR = pr ? pr.right - 16 : (g ? g.w : 0);
+    let maxY = y0 + 40;
+    const reach = (y) => { if (y > maxY) maxY = y; };
+
+    // Frente de cada fio: desce da faixa até o fim do elemento, depois a cauda escoa
+    const fronts = {};
+    HERO_FLOWS.forEach((f, i) => {
+      const m = g?.els[f.target];
+      const end = m ? m.cr.bottom : 0;
+      const grow = heroSmooth(clamp01((v - f.a) / (f.b - f.a)));
+      const drain = heroSmooth(clamp01((v - f.b) / HERO_DRAIN));
+      const front = heroLerp(y0, end, grow);
+      fronts[f.target] = Math.max(fronts[f.target] ?? -Infinity, grow > 0 ? front : -Infinity);
+
+      const els = S.flows[i];
+      if (!g || !m || !els) return;
+      const w = f.w * (g.small ? 0.8 : 1);
+      const x = m.cr.left + m.cr.width * f.ax;
+      const top = heroLerp(y0 - 4, end, drain);
+      const alive = grow > 0 && drain < 0.99 && ooze > 0.5;
+      const width = w * (1 - 0.45 * drain);
+      els.body?.setAttribute('d', alive ? flowOutline(x, top, front, width, i * 1.7, drain === 0) : 'M 0 0');
+      const r = alive ? width * 0.68 : 0;
+      els.head?.setAttribute('cx', x + flowOffset(front, w, i * 1.7));
+      els.head?.setAttribute('cy', front - r * 0.2);
+      els.head?.setAttribute('r', r);
+      if (alive) reach(front + r);
+    });
+
+    // Elementos: aparecem de cima para baixo conforme a lava passa por eles (cores normais)
+    HERO_KEYS.forEach((key) => {
+      const el = targets[key];
+      if (!el) return;
+      const m = g?.els[key];
+      const front = fronts[key];
+      let mask;
+      if (!m || front === -Infinity || front <= m.er.top) mask = 'linear-gradient(rgba(0,0,0,0.05), rgba(0,0,0,0.05))';
+      else {
+        const P = clamp01((front - m.er.top) / m.er.height) * 100;
+        mask = P >= 100 ? 'none' : `linear-gradient(to bottom, #000 0%, #000 ${P}%, rgba(0,0,0,0.05) ${P + 4}%, rgba(0,0,0,0.05) 100%)`;
+      }
+      el.style.maskImage = mask;
+      el.style.webkitMaskImage = mask;
+    });
+
+    if (hintRef.current) hintRef.current.style.opacity = String(1 - clamp01(v / 0.03));
+    if (!g) return;
+
+    // Faixa embaixo do menu
+    bandRef.current?.setAttribute('d', buildNavBand(bandL, bandR, y0, (g.small ? 10 : 14) * ooze));
+
+    // Cortina: gotas penduradas no menu que escorrem e se alongam devagar (param antes do conteúdo)
+    const contentTop = Math.min(...HERO_KEYS.map((k) => g.els[k]?.er.top ?? Infinity));
+    const maxLen = Math.max(20, contentTop - y0 - 18);
+    g.curtain.forEach((c, i) => {
+      const els = S.curtain[i];
+      if (!els) return;
+      const len = Math.min(maxLen, c.base + c.grow * heroSmooth(clamp01(v / 0.8)) + Math.sin(v * 7 + i * 1.3) * 4) * ooze;
+      const x = bandL + 10 + c.x * (bandR - bandL - 20);
+      const bottom = y0 + len;
+      els.body?.setAttribute('d', ooze > 0.02 ? flowOutline(x, y0 - 4, bottom, c.w * 0.8, i * 2.3, true) : 'M 0 0');
+      const r = c.w * 0.62 * ooze;
+      els.tip?.setAttribute('cx', x + flowOffset(bottom, c.w * 0.8, i * 2.3));
+      els.tip?.setAttribute('cy', bottom - r * 0.15);
+      els.tip?.setAttribute('r', r);
+      reach(bottom + r);
+    });
+
+    if (filterRef.current) filterRef.current.setAttribute('height', Math.min(g.h, maxY + 50));
+  };
+
+  // Mede onde cada elemento está para a lava escorrer até ele
+  useEffect(() => {
+    if (reduceMotion) return undefined;
+    const stage = stageRef.current;
+    if (!stage) return undefined;
+    const measure = () => {
+      const sr = stage.getBoundingClientRect();
+      const nav = document.querySelector('nav');
+      const navBottom = nav ? nav.getBoundingClientRect().bottom : 90;
+      const small = sr.width < 640;
+      const y0 = navBottom + (small ? 12 : 16);
+      const rel = (r) => ({ left: r.left - sr.left, top: r.top - sr.top, width: r.width, height: r.height, bottom: r.bottom - sr.top });
+      const els = {};
+      HERO_KEYS.forEach((key) => {
+        const el = targetRefs.current[key];
+        if (!el) return;
+        const er = rel(el.getBoundingClientRect());
+        let cr = er;
+        if (key === 'desc') {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          cr = rel(range.getBoundingClientRect());
+        } else if (key === 'ctas' || key === 'social') {
+          const rs = [...el.children].map((c) => c.getBoundingClientRect());
+          const l = Math.min(...rs.map((r) => r.left));
+          const r2 = Math.max(...rs.map((r) => r.right));
+          const tp = Math.min(...rs.map((r) => r.top));
+          const bt = Math.max(...rs.map((r) => r.bottom));
+          cr = rel({ left: l, top: tp, width: r2 - l, height: bt - tp, bottom: bt });
+        } else if (key === 'avatar') {
+          cr = { left: er.left + er.width * 0.16, width: er.width * 0.68, top: er.top, height: er.height * 0.86, bottom: er.top + er.height * 0.86 };
+        }
+        els[key] = { er, cr };
+      });
+      const next = { w: sr.width, h: sr.height, y0, small, els, curtain: buildCurtain(small ? 6 : 12, small), noise: getHeroNoiseTile() };
+      geoRef.current = next;
+      setGeo(next);
+    };
+    const ro = new ResizeObserver(measure);
+    ro.observe(stage);
+    const pill = document.querySelector('nav > div');
+    const pillRo = new ResizeObserver(() => applyFrame(progress.get()));
+    if (pill) pillRo.observe(pill);
+    Object.values(targetRefs.current).forEach((el) => el && ro.observe(el));
+    return () => { ro.disconnect(); pillRo.disconnect(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reduceMotion, language]);
+
+  // Primeiro quadro antes da pintura: conteúdo apagado esperando a lava
+  React.useLayoutEffect(() => {
+    if (!reduceMotion) applyFrame(progress.get());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reduceMotion, geo]);
+
+  useMotionValueEvent(progress, 'change', (v) => {
+    if (!reduceMotion) applyFrame(v);
+  });
+
+  const lavaId = `hero-lava-${uid}`;
+  const shapesId = `hero-shapes-${uid}`;
+
+  return (
+    <section
+      ref={sectionRef}
+      style={{ height: reduceMotion ? 'auto' : '450vh' }}
+      className="relative"
+    >
+      <div
+        ref={stageRef}
+        className={`${reduceMotion ? 'relative min-h-screen' : 'sticky top-0 h-[100svh]'} flex items-center justify-center pt-20 overflow-hidden`}
+      >
+        <div className="absolute inset-0 z-0 pointer-events-none bg-gradient-to-b from-brand/[0.08] via-transparent to-transparent dark:from-brand/[0.12]" />
+        <div className="absolute inset-0 z-0 pointer-events-none bg-[radial-gradient(circle_at_12%_18%,rgba(229,43,14,0.10),transparent_45%),radial-gradient(circle_at_88%_28%,rgba(255,90,0,0.05),transparent_40%)] dark:bg-[radial-gradient(circle_at_10%_15%,rgba(229,43,14,0.16),transparent_42%),radial-gradient(circle_at_92%_30%,rgba(107,16,8,0.32),transparent_45%),radial-gradient(ellipse_at_50%_110%,rgba(25,6,4,0.95),transparent_60%)]" />
+        <div
+          className="absolute inset-0 z-0 pointer-events-none opacity-[0.45] dark:hidden"
+          style={{
+            backgroundImage: `
+              linear-gradient(to right, rgba(5,5,5,0.05) 1px, transparent 1px),
+              linear-gradient(to bottom, rgba(5,5,5,0.05) 1px, transparent 1px),
+              linear-gradient(to right, rgba(229,43,14,0.06) 1px, transparent 1px),
+              linear-gradient(to bottom, rgba(229,43,14,0.06) 1px, transparent 1px)
+            `,
+            backgroundSize: '48px 48px, 48px 48px, 96px 96px, 96px 96px',
+            backgroundPosition: '0 0, 0 0, 24px 24px, 24px 24px',
+            maskImage: 'radial-gradient(circle at center, black 35%, transparent 95%)',
+            WebkitMaskImage: 'radial-gradient(circle at center, black 35%, transparent 95%)',
+          }}
+        />
+        <div
+          className="absolute inset-0 z-0 pointer-events-none hidden dark:block opacity-[0.60]"
+          style={{
+            backgroundImage: `
+              linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px),
+              linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px)
+            `,
+            backgroundSize: '52px 52px, 52px 52px',
+            maskImage: 'radial-gradient(circle at center, black 42%, transparent 96%)',
+            WebkitMaskImage: 'radial-gradient(circle at center, black 42%, transparent 96%)',
+          }}
+        />
+        <div className="absolute inset-0 z-0 opacity-[0.03] dark:opacity-[0.04] pointer-events-none"
+             style={{ backgroundImage: 'radial-gradient(#E52B0E 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
+
+        {!reduceMotion && geo && (
+          <>
+            {/* Lava: formas brancas viram líquido incandescente dentro do filtro (o brilho em volta é acelerado pela GPU) */}
+            <svg className="absolute inset-0 w-full h-full z-20 pointer-events-none [filter:drop-shadow(0_0_10px_rgba(255,90,0,0.75))_drop-shadow(0_0_28px_rgba(229,43,14,0.45))]" viewBox={`0 0 ${geo.w} ${geo.h}`} preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <filter ref={filterRef} id={lavaId} filterUnits="userSpaceOnUse" x="0" y="0" width={geo.w} height={geo.h} colorInterpolationFilters="sRGB">
+                  {/* Funde tudo como líquido viscoso */}
+                  <feGaussianBlur in="SourceAlpha" stdDeviation={geo.small ? 5 : 7} result="b1" />
+                  <feColorMatrix in="b1" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 28 -12" result="goo" />
+                  {/* Espessura: centro grosso = mais quente (amarelo), bordas = vermelho escuro */}
+                  <feColorMatrix in="b1" type="matrix" values="0 0 0 1.25 -0.05  0 0 0 1.25 -0.05  0 0 0 1.25 -0.05  0 0 0 0 1" result="thickGray" />
+                  <feComponentTransfer in="thickGray" result="ramp">
+                    <feFuncR type="table" tableValues="0.55 0.88 1 1 1" />
+                    <feFuncG type="table" tableValues="0.06 0.2 0.4 0.64 0.86" />
+                    <feFuncB type="table" tableValues="0 0 0.01 0.05 0.2" />
+                  </feComponentTransfer>
+                  <feComposite in="ramp" in2="goo" operator="in" result="lava" />
+                  {/* Bolhas e crosta escura */}
+                  <feImage href={geo.noise} x="0" y="0" width="256" height="256" preserveAspectRatio="none" result="tile" />
+                  <feTile in="tile" result="n" />
+                  <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.22  0 0 0 0 0.03  0 0 0 0 0.01  -12 0 0 0 4.3" result="spotsC" />
+                  <feComposite in="spotsC" in2="goo" operator="in" result="spots" />
+                  {/* Brilho molhado de luz na superfície */}
+                  <feSpecularLighting in="b1" surfaceScale="4" specularConstant="0.5" specularExponent="30" lightingColor="#FFD27A" result="spec">
+                    <feDistantLight azimuth="225" elevation="50" />
+                  </feSpecularLighting>
+                  <feComposite in="spec" in2="goo" operator="in" result="specIn" />
+                  <feMerge>
+                    <feMergeNode in="lava" />
+                    <feMergeNode in="spots" />
+                    <feMergeNode in="specIn" />
+                  </feMerge>
+                </filter>
+
+                <g id={shapesId} fill="#fff">
+                  <path ref={bandRef} d="M 0 0" />
+                  {geo.curtain.map((c, i) => (
+                    <g key={`c${i}`}>
+                      <path ref={setCurtain(i, 'body')} d="M 0 0" />
+                      <circle ref={setCurtain(i, 'tip')} r="0" />
+                    </g>
+                  ))}
+                  {HERO_FLOWS.map((f, i) => (
+                    <g key={`f${i}`}>
+                      <path ref={setFlow(i, 'body')} d="M 0 0" />
+                      <circle ref={setFlow(i, 'head')} r="0" />
+                    </g>
+                  ))}
+                </g>
+              </defs>
+              <use href={`#${shapesId}`} filter={`url(#${lavaId})`} />
+            </svg>
+          </>
+        )}
+
+        <div className="max-w-7xl w-full mx-auto px-6 relative z-10 grid lg:grid-cols-2 gap-4 sm:gap-8 lg:gap-12 items-center">
+          <div className="text-center lg:text-left">
+            <span
+              ref={setTarget('badge')}
+              className="px-4 py-2 rounded-full border badge-gradient-brand text-xs sm:text-sm font-medium tracking-wide mb-4 sm:mb-6 inline-block"
+            >
+              {t.hero.badge}
+            </span>
+            <h1 className="text-[2.6rem] leading-[1.05] sm:text-6xl md:text-7xl xl:text-8xl font-bold tracking-tight mb-2 sm:mb-4">
+              <span ref={setTarget('title1')} className="inline-block">Fullstack</span>
+              <br />
+              <span ref={setTarget('title2')} className="inline-block text-gradient-brand">{t.hero.role}</span>
+            </h1>
+            <p
+              ref={setTarget('desc')}
+              className="mt-3 sm:mt-6 text-base sm:text-lg md:text-xl text-neutral-600 dark:text-muted max-w-2xl mx-auto lg:mx-0 font-light"
+            >
+              {t.hero.description}
+            </p>
+
+            <div ref={setTarget('ctas')} className="mt-6 sm:mt-10 flex flex-row gap-3 sm:gap-4 justify-center lg:justify-start">
+              <a href="#projetos"
+                 onMouseEnter={onEnter} onMouseLeave={onLeave}
+                 className="px-4 sm:px-8 py-3 sm:py-4 text-[13px] sm:text-base whitespace-nowrap btn-lava text-white font-semibold rounded-lg hover:brightness-110 hover:shadow-[0_0_22px_rgba(229,43,14,0.42)] transition-all duration-300 flex items-center justify-center gap-2">
+                {t.hero.ctaProjects} <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
+              </a>
+              <a href="#contato"
+                 onMouseEnter={onEnter} onMouseLeave={onLeave}
+                 className="px-4 sm:px-8 py-3 sm:py-4 text-[13px] sm:text-base whitespace-nowrap border border-neutral-300 dark:border-neutral-700 font-semibold rounded-lg hover:border-brand hover:text-brand transition-all duration-300 flex items-center justify-center">
+                {t.hero.ctaContact}
+              </a>
+            </div>
+
+            <div ref={setTarget('social')} className="mt-6 sm:mt-12 flex justify-center lg:justify-start gap-4 sm:gap-6">
+              {[
+                { icon: Github, href: 'https://github.com/mizaeldragon', label: 'GitHub' },
+                { icon: Linkedin, href: 'https://www.linkedin.com/in/mizael-costa-santos/', label: 'LinkedIn' },
+                { icon: Mail, href: 'mailto:mizaeelsantos056@gmail.com', label: 'E-mail' },
+              ].map(({ icon: Icon, href, label }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  onMouseEnter={onEnter}
+                  onMouseLeave={onLeave}
+                  className="p-2.5 sm:p-3 bg-neutral-100 dark:bg-surface rounded-full hover-gradient-brand transition-all duration-300"
+                >
+                  <Icon className="w-5 h-5 sm:w-6 sm:h-6" />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {/* Avatar com luz vulcânica por trás (no celular fica em cima) */}
+          <div className="relative flex justify-center lg:justify-end order-first lg:order-none">
+            <div className="absolute left-1/2 top-[45%] -translate-x-1/2 -translate-y-1/2 w-[85%] aspect-square rounded-full pointer-events-none bg-[radial-gradient(circle,rgba(229,43,14,0.28)_0%,rgba(107,16,8,0.18)_40%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(229,43,14,0.38)_0%,rgba(107,16,8,0.35)_40%,transparent_70%)] blur-2xl" />
+            <div ref={setTarget('avatar')} className="relative w-full max-w-[170px] sm:max-w-[300px] lg:max-w-[520px]">
+              <img
+                src="/mizael-avatar.webp"
+                alt="Mizael Santos"
+                width={1182}
+                height={1330}
+                fetchPriority="high"
+                className="w-full h-auto select-none"
+                style={{
+                  maskImage: 'linear-gradient(to bottom, black 78%, transparent 100%)',
+                  WebkitMaskImage: 'linear-gradient(to bottom, black 78%, transparent 100%)',
+                }}
+                draggable={false}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Convite para rolar: some assim que a lava começa a cair */}
+        {!reduceMotion && (
+          <div ref={hintRef} className="absolute bottom-8 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-2 pointer-events-none">
+            <span className="text-[11px] font-semibold tracking-[0.3em] uppercase text-neutral-500 dark:text-muted">{t.hero.scrollHint}</span>
+            <ArrowDown className="w-5 h-5 text-brand animate-bounce" />
+          </div>
+        )}
       </div>
     </section>
   );
@@ -919,9 +1380,9 @@ export default function App() {
       />
 
       {/* --- Navbar Fixa com Glassmorphism --- */}
-      <nav className={`fixed top-0 left-0 w-full z-40 transition-all duration-500 ${isNavScrolled ? 'pt-3 px-4' : ''}`}>
+      <nav className={`fixed top-0 left-0 w-full z-40 transition-all duration-500 ${isNavScrolled ? 'pt-3 px-6' : ''}`}>
         <div className={`mx-auto flex justify-between items-center px-6 py-4 transition-all duration-500 ${isNavScrolled
-          ? 'max-w-6xl rounded-2xl border border-white/15 dark:border-white/10 bg-white/75 dark:bg-[#0a0a0a]/85 backdrop-blur-xl shadow-[0_12px_40px_rgba(0,0,0,0.32)]'
+          ? 'max-w-[77rem] rounded-2xl border border-white/15 dark:border-white/10 bg-white/75 dark:bg-[#0a0a0a]/85 backdrop-blur-xl shadow-[0_12px_40px_rgba(0,0,0,0.32)]'
           : 'max-w-7xl bg-transparent border border-transparent shadow-none backdrop-blur-0'}`}>
           <span className="text-xl font-bold tracking-tighter flex items-end gap-0.5">
             <img src="/m-degrade.png" alt="" width={60} height={60} />
@@ -953,119 +1414,8 @@ export default function App() {
         </div>
       </nav>
 
-      {/* --- 1. Hero Section --- */}
-      <section className="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden">
-        <div className="absolute inset-0 z-0 pointer-events-none bg-gradient-to-b from-brand/[0.08] via-transparent to-transparent dark:from-brand/[0.12]" />
-        <div className="absolute inset-0 z-0 pointer-events-none bg-[radial-gradient(circle_at_12%_18%,rgba(229,43,14,0.10),transparent_45%),radial-gradient(circle_at_88%_28%,rgba(255,90,0,0.05),transparent_40%)] dark:bg-[radial-gradient(circle_at_10%_15%,rgba(229,43,14,0.16),transparent_42%),radial-gradient(circle_at_92%_30%,rgba(107,16,8,0.32),transparent_45%),radial-gradient(ellipse_at_50%_110%,rgba(25,6,4,0.95),transparent_60%)]" />
-        <div
-          className="absolute inset-0 z-0 pointer-events-none opacity-[0.45] dark:hidden"
-          style={{
-            backgroundImage: `
-              linear-gradient(to right, rgba(5,5,5,0.05) 1px, transparent 1px),
-              linear-gradient(to bottom, rgba(5,5,5,0.05) 1px, transparent 1px),
-              linear-gradient(to right, rgba(229,43,14,0.06) 1px, transparent 1px),
-              linear-gradient(to bottom, rgba(229,43,14,0.06) 1px, transparent 1px)
-            `,
-            backgroundSize: '48px 48px, 48px 48px, 96px 96px, 96px 96px',
-            backgroundPosition: '0 0, 0 0, 24px 24px, 24px 24px',
-            maskImage: 'radial-gradient(circle at center, black 35%, transparent 95%)',
-            WebkitMaskImage: 'radial-gradient(circle at center, black 35%, transparent 95%)',
-          }}
-        />
-        <div
-          className="absolute inset-0 z-0 pointer-events-none hidden dark:block opacity-[0.60]"
-          style={{
-            backgroundImage: `
-              linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px),
-              linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px)
-            `,
-            backgroundSize: '52px 52px, 52px 52px',
-            backgroundPosition: '0 0, 0 0',
-            maskImage: 'radial-gradient(circle at center, black 42%, transparent 96%)',
-            WebkitMaskImage: 'radial-gradient(circle at center, black 42%, transparent 96%)',
-          }}
-        />
-        {/* Background Particles Sutil (CSS Grid) */}
-        <div className="absolute inset-0 z-0 opacity-[0.03] dark:opacity-[0.04] pointer-events-none" 
-             style={{ backgroundImage: 'radial-gradient(#E52B0E 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
-        
-        <div className="max-w-7xl w-full mx-auto px-6 relative z-10 grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
-          <motion.div
-            className="text-center lg:text-left"
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8 }}
-          >
-            <span className="px-4 py-2 rounded-full border badge-gradient-brand text-sm font-medium tracking-wide mb-6 inline-block">
-              {t.hero.badge}
-            </span>
-            <h1 className="text-5xl md:text-7xl xl:text-8xl font-bold tracking-tight mb-4">
-              Fullstack <br />
-              <span className="text-gradient-brand">{t.hero.role}</span>
-            </h1>
-            <p className="mt-6 text-lg md:text-xl text-neutral-600 dark:text-muted max-w-2xl mx-auto lg:mx-0 font-light">
-              {t.hero.description}
-            </p>
-
-            <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-              <a href="#projetos" 
-                 onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}
-                 className="px-8 py-4 btn-lava text-white font-semibold rounded-lg hover:brightness-110 hover:shadow-[0_0_22px_rgba(229,43,14,0.42)] transition-all duration-300 flex items-center justify-center gap-2">
-                {t.hero.ctaProjects} <ArrowRight className="w-5 h-5" />
-              </a>
-              <a href="#contato"
-                 onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}
-                 className="px-8 py-4 border border-neutral-300 dark:border-neutral-700 font-semibold rounded-lg hover:border-brand hover:text-brand transition-all duration-300 flex items-center justify-center">
-                {t.hero.ctaContact}
-              </a>
-            </div>
-
-            <div className="mt-12 flex justify-center lg:justify-start gap-6">
-              {[
-                { icon: Github, href: "https://github.com/mizaeldragon", label: "GitHub" },
-                { icon: Linkedin, href: "https://www.linkedin.com/in/mizael-costa-santos/", label: "LinkedIn" },
-                { icon: Mail, href: "mailto:mizaeelsantos056@gmail.com", label: "E-mail" },
-              ].map(({ icon: Icon, href, label }, idx) => (
-                <a
-                  key={idx}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  onMouseEnter={handleMouseEnter}
-                  onMouseLeave={handleMouseLeave}
-                  className="p-3 bg-neutral-100 dark:bg-surface rounded-full hover-gradient-brand transition-all duration-300"
-                >
-                  <Icon className="w-6 h-6" />
-                </a>
-              ))}
-            </div>
-          </motion.div>
-
-          {/* Avatar com luz vulcânica por trás */}
-          <motion.div
-            className="relative flex justify-center lg:justify-end"
-            initial={{ opacity: 0, x: 40 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.9, delay: 0.2 }}
-          >
-            <div className="absolute left-1/2 top-[45%] -translate-x-1/2 -translate-y-1/2 w-[85%] aspect-square rounded-full pointer-events-none bg-[radial-gradient(circle,rgba(229,43,14,0.28)_0%,rgba(107,16,8,0.18)_40%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(229,43,14,0.38)_0%,rgba(107,16,8,0.35)_40%,transparent_70%)] blur-2xl" />
-            <img
-              src="/mizael-avatar.webp"
-              alt="Mizael Santos"
-              width={1182}
-              height={1330}
-              fetchPriority="high"
-              className="relative w-full max-w-[300px] sm:max-w-[380px] lg:max-w-[520px] h-auto select-none"
-              style={{
-                maskImage: 'linear-gradient(to bottom, black 78%, transparent 100%)',
-                WebkitMaskImage: 'linear-gradient(to bottom, black 78%, transparent 100%)',
-              }}
-              draggable={false}
-            />
-          </motion.div>
-        </div>
-      </section>
+      {/* --- 1. Hero Section: a lava cai com o scroll e forma o conteúdo --- */}
+      <Hero t={t} language={language} onEnter={handleMouseEnter} onLeave={handleMouseLeave} />
 
       {/* --- 2 & 3. Sobre Mim e Habilidades --- */}
       <section id="sobre" className="py-24">
