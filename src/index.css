@@ -33,6 +33,13 @@
   --animate-ember-pulse: ember-pulse 1.6s ease-in-out infinite;
   --animate-ember-rise: ember-rise 1.4s ease-out infinite;
   --animate-lava-sparkle: lava-sparkle 1.8s linear infinite;
+  --animate-lava-breathe: lava-breathe 5s ease-in-out infinite;
+
+  /* Calor da fenda de lava pulsando devagar */
+  @keyframes lava-breathe {
+    0%, 100% { opacity: 0.85; }
+    50% { opacity: 1; }
+  }
 
   /* Faíscas que sobem da brasa */
   @keyframes ember-rise {
@@ -108,6 +115,17 @@
 }
 
 /* Utilitários Premium (Convertidos para v4) */
+/* Ângulo animável da borda giratória dos botões */
+@property --border-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes border-spin {
+  to { --border-angle: 360deg; }
+}
+
 @layer utilities {
   .glass-nav {
     background-color: rgba(255, 255, 255, 0.7);
@@ -139,6 +157,27 @@
   .bg-gradient-brand {
     background-color: var(--color-brand);
     background-image: linear-gradient(90deg, #C9230A 0%, var(--color-brand) 60%, #F2430A 100%);
+  }
+
+  /* Botão laranja com borda de lava girando em volta */
+  .btn-lava {
+    border: 2px solid transparent;
+    background:
+      linear-gradient(90deg, #C9230A 0%, var(--color-brand) 60%, #F2430A 100%) padding-box,
+      conic-gradient(from var(--border-angle), #E52B0E 0%, #E52B0E 45%, #FF7A1A 58%, #FFD27A 70%, #FF9D00 78%, #E52B0E 88%, #E52B0E 100%) border-box;
+    animation: border-spin 3s linear infinite;
+  }
+  /* No escuro a base da borda vira vermelho-lava profundo, para contrastar */
+  .dark .btn-lava {
+    background:
+      linear-gradient(90deg, #C9230A 0%, var(--color-brand) 60%, #F2430A 100%) padding-box,
+      conic-gradient(from var(--border-angle), #6B1008 0%, #6B1008 45%, #FF5A00 60%, #FFC247 70%, #FF9D00 75%, #E52B0E 85%, #6B1008 100%) border-box;
+  }
+  .btn-lava:hover {
+    animation-duration: 1.4s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn-lava { animation: none; }
   }
 
   .hover-gradient-brand {

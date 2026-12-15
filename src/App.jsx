@@ -1,6 +1,6 @@
 ﻿import React, { useState, useEffect, useRef, useId } from 'react';
 import { motion, useScroll, useSpring, useTransform, useReducedMotion, useMotionValue, useMotionValueEvent } from 'framer-motion';
-import { Sun, Moon, Github, Linkedin, Mail, Code2, Monitor, Zap, Layout, ArrowRight, ArrowDown, ExternalLink, CheckCircle, Server, Database, Plug, Layers, ShieldCheck } from 'lucide-react';
+import { Sun, Moon, Github, Linkedin, Mail, Code2, Zap, Layout, ArrowRight, ArrowDown, ExternalLink, CheckCircle, Server, Database, Plug, Layers, ShieldCheck } from 'lucide-react';
 // --- Variáveis de Animação ---
 const fadeInUp = {
   hidden: { opacity: 0, y: 50 },
@@ -110,29 +110,25 @@ const translations = {
       description: 'Prazer, me chamo Mizael, desenvolvedor Fullstack especializado em criar aplicações web escaláveis do front-end ao back-end. Construo interfaces que convertem, APIs seguras e bancos de dados bem modelados, sempre com código limpo e foco em performance. De sistemas de gestão a integrações de pagamento, entrego produtos completos e prontos para crescer junto com o seu negócio.',
       expLabel: 'Anos de Experiência',
       projectsLabel: 'Projetos Entregues',
+      kicker: 'Sobre mim',
+      expDetail: 'desenvolvendo sites e sistemas',
+      projectsDetail: 'sites, landing pages e sistemas',
+      layers: ['Interface', 'Back-end', 'Dados', 'Integrações'],
       skills: [
         { title: 'React & TypeScript', desc: 'Interfaces robustas' },
         { title: 'Node.js & Express', desc: 'APIs REST seguras' },
         { title: 'PostgreSQL & Prisma', desc: 'Dados bem modelados' },
-        { title: 'Integrações & Deploy', desc: 'Stripe, Supabase e Docker' },
+        { title: 'Integrações & Deploy', desc: 'Pagamentos, filas e deploy' },
       ],
     },
     projects: {
-      titlePrefix: 'Projetos em',
-      titleHighlight: 'Destaque',
-      subtitle: 'Uma seleção dos meus trabalhos mais recentes e impactantes.',
-      viewProject: 'Ver Projeto',
-      countLabel: 'projetos',
-      scrollHint: 'Role para folhear',
-      coverKicker: 'Portfólio · Mizael Santos',
-      coverHint: 'Role para abrir',
-      contentsTitle: 'Sumário',
-      closingTitle: 'Seu projeto pode ser o próximo.',
-      closingText: 'Do site institucional ao sistema completo, vamos tirar a sua ideia do papel.',
-      closingCta: 'Entrar em Contato',
-      githubTitle: 'Mais código no GitHub',
-      githubText: 'Repositórios, estudos e projetos em andamento.',
-      githubCta: 'Ver GitHub',
+      kicker: 'Meus projetos',
+      titlePrefix: 'Projetos que impulsionam',
+      titleHighlight: 'negócios.',
+      subtitle: 'Conheça alguns dos meus trabalhos e veja como ajudo empresas a crescerem.',
+      viewProject: 'Ver projeto',
+      allProjects: 'Ver todos os projetos',
+      scrollHint: 'Role para ver os projetos',
     },
     differentials: {
       badge: 'Diferenciais',
@@ -179,29 +175,25 @@ const translations = {
       description: 'Nice to meet you, my name is Mizael, a full-stack developer specialized in building scalable web applications from front-end to back-end. I build interfaces that convert, secure APIs and well-modeled databases, always with clean code and a focus on performance. From management systems to payment integrations, I deliver complete products ready to grow with your business.',
       expLabel: 'Years of Experience',
       projectsLabel: 'Projects Delivered',
+      kicker: 'About me',
+      expDetail: 'building websites and systems',
+      projectsDetail: 'websites, landing pages and systems',
+      layers: ['Interface', 'Back-end', 'Data', 'Integrations'],
       skills: [
         { title: 'React & TypeScript', desc: 'Robust interfaces' },
         { title: 'Node.js & Express', desc: 'Secure REST APIs' },
         { title: 'PostgreSQL & Prisma', desc: 'Well-modeled data' },
-        { title: 'Integrations & Deploy', desc: 'Stripe, Supabase and Docker' },
+        { title: 'Integrations & Deploy', desc: 'Payments, queues and deploy' },
       ],
     },
     projects: {
-      titlePrefix: 'Featured',
-      titleHighlight: 'Projects',
-      subtitle: 'A selection of my most recent and impactful work.',
-      viewProject: 'View Project',
-      countLabel: 'projects',
-      scrollHint: 'Scroll to turn the pages',
-      coverKicker: 'Portfolio · Mizael Santos',
-      coverHint: 'Scroll to open',
-      contentsTitle: 'Contents',
-      closingTitle: 'Your project could be next.',
-      closingText: 'From institutional websites to complete systems, let’s bring your idea to life.',
-      closingCta: 'Get in Touch',
-      githubTitle: 'More code on GitHub',
-      githubText: 'Repositories, studies and projects in progress.',
-      githubCta: 'View GitHub',
+      kicker: 'My projects',
+      titlePrefix: 'Projects that drive',
+      titleHighlight: 'business.',
+      subtitle: 'Explore some of my work and see how I help companies grow.',
+      viewProject: 'View project',
+      allProjects: 'View all projects',
+      scrollHint: 'Scroll to browse the projects',
     },
     differentials: {
       badge: 'Differentials',
@@ -235,71 +227,69 @@ const translations = {
   },
 };
 
-function ProjectCard({ project, idx, total, progress, language, onEnter, onLeave, viewProjectLabel }) {
-  const compressedProgress = useTransform(progress, [0, 0.55], [0, 1]);
-  const segment = 1 / total;
-  const start = idx * segment * 0.8;
-  const end = Math.min(1, start + segment * 1.4);
+// --- Sobre: painel de arquitetura com as camadas do stack ---
+const stackTechs = [
+  ['React', 'TypeScript', 'Tailwind CSS', 'Framer Motion'],
+  ['Node.js', 'Express', 'Zod', 'JWT', 'Socket.io'],
+  ['PostgreSQL', 'Prisma', 'Redis'],
+  ['Stripe', 'Supabase', 'Docker', 'BullMQ'],
+];
+const stackIcons = [Layout, Server, Database, Plug];
 
-  const opacity = useTransform(compressedProgress, [start, end], [0.2, 1]);
-  const y = useTransform(compressedProgress, [start, end], [80, 0]);
-  const rotateX = useTransform(compressedProgress, [start, end], [60, 0]);
-  const scale = useTransform(compressedProgress, [start, end], [0.95, 1]);
-
+function StackGrid({ about }) {
   return (
-    <motion.div
-      style={{ opacity, y, rotateX, scale, transformOrigin: 'bottom center' }}
-      onMouseEnter={onEnter}
-      onMouseLeave={onLeave}
-      className="group relative rounded-2xl overflow-hidden bg-white dark:bg-surface border border-neutral-200 dark:border-graphite transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_14px_34px_rgba(107,16,8,0.08)]"
-    >
-      <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-transparent z-20">
-        <div className="h-full w-full origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-700 delay-100 ease-out bg-gradient-brand-strip" />
-      </div>
-
-      <div className="h-64 bg-neutral-200 dark:bg-white/10 relative overflow-hidden">
-        {project.image ? (
-          <img
-            src={project.image}
-            alt={project.title[language]}
-            className="w-full h-full object-cover"
-            loading="lazy"
-            onError={(e) => {
-              e.currentTarget.style.display = 'none';
-            }}
-          />
-        ) : null}
-        <div className="absolute inset-0 bg-gradient-to-t from-dark/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10" />
-        <div className="absolute inset-0 flex items-center justify-center text-neutral-400 pointer-events-none">
-          <Monitor className="w-16 h-16 opacity-20" />
-        </div>
-      </div>
-
-      <div className="p-8">
-        <div className="flex justify-between items-start mb-4">
-          <div>
-            <h3 className="text-2xl font-bold mb-2 text-gradient-brand">{project.title[language]}</h3>
-            <p className="text-neutral-600 dark:text-muted text-sm">{project.description[language]}</p>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap gap-2 mb-6">
-          {project.techs.map((tech) => (
-            <span key={tech} className="px-3 py-1 text-xs rounded-full bg-neutral-100 dark:bg-white/10 text-neutral-600 dark:text-neutral-300">
-              {tech}
+    <div className="grid sm:grid-cols-2 gap-4">
+      {about.skills.map((skill, i) => {
+        const Icon = stackIcons[i];
+        return (
+          <div
+            key={skill.title}
+            className="group relative overflow-hidden flex flex-col rounded-2xl border border-neutral-200 dark:border-graphite bg-white/80 dark:bg-surface p-6 transition-all duration-300 hover:-translate-y-1 hover:border-brand/40 hover:shadow-[0_18px_40px_-18px_rgba(229,43,14,0.45)]"
+          >
+            {/* Filete de lava no topo, acende no hover */}
+            <span className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-brand-strip origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500" />
+            {/* Número apagado no canto */}
+            <span className="pointer-events-none select-none absolute top-4 right-5 font-display font-extrabold text-5xl leading-none text-neutral-900/[0.05] dark:text-white/[0.05] group-hover:text-brand/15 transition-colors duration-300">
+              {padNumber(i + 1)}
             </span>
-          ))}
-        </div>
+            <div className="relative flex items-center gap-3 mb-5">
+              <div className="w-11 h-11 rounded-xl bg-brand/10 border border-brand/20 flex items-center justify-center text-brand group-hover:bg-brand group-hover:text-white group-hover:border-brand transition-colors duration-300">
+                <Icon className="w-5 h-5" />
+              </div>
+              <span className="text-[11px] font-semibold tracking-[0.2em] uppercase text-neutral-500 dark:text-muted">
+                {about.layers[i]}
+              </span>
+            </div>
 
-        <div className="flex">
-          <a href={project.demoUrl} target="_blank" rel="noopener noreferrer" className="flex-1 text-center py-2 badge-gradient-brand hover-gradient-brand text-black dark:text-white rounded-lg font-medium transition-colors border">
-            {viewProjectLabel}
-          </a>
-        </div>
-      </div>
-    </motion.div>
+            <h3 className="relative text-lg font-bold leading-tight mb-1">{skill.title}</h3>
+            <p className="relative text-sm text-neutral-500 dark:text-muted mb-5">{skill.desc}</p>
+
+            <div className="relative mt-auto flex flex-wrap gap-1.5">
+              {stackTechs[i].map((tech) => (
+                <span key={tech} className="px-2.5 py-1 rounded-full text-xs bg-neutral-100 dark:bg-white/[0.06] text-neutral-600 dark:text-neutral-300">
+                  {tech}
+                </span>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </div>
   );
 }
+
+function AboutStat({ value, label, detail }) {
+  return (
+    <div className="group relative overflow-hidden rounded-2xl border border-neutral-200 dark:border-graphite bg-white/70 dark:bg-surface p-5 sm:p-6 hover:border-brand/40 transition-colors">
+      <span className="absolute top-0 left-6 right-6 h-px bg-gradient-to-r from-transparent via-brand/60 to-transparent" />
+      <span className="absolute -bottom-10 -right-10 w-28 h-28 rounded-full bg-brand/10 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity" />
+      <p className="font-display text-4xl sm:text-5xl font-bold text-gradient-brand leading-none mb-3">{value}</p>
+      <p className="font-semibold text-sm">{label}</p>
+      <p className="text-xs text-neutral-500 dark:text-muted mt-1">{detail}</p>
+    </div>
+  );
+}
+
 // --- Rio de lava (Diferenciais): a lava serpenteia entre os cards conforme o scroll ---
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 
@@ -525,229 +515,224 @@ function LavaPath({ items, icons }) {
   );
 }
 
-// --- Livro de projetos (desktop): cada folha vira conforme o scroll ---
+// --- Projetos: fenda de lava no topo + carrossel 3D (coverflow) ---
 const padNumber = (n) => String(n).padStart(2, '0');
 
-function BookPageShell({ side, children }) {
+// Faixa de lava no topo da seção de projetos
+function LavaRift() {
   return (
-    <div className={`relative h-full overflow-hidden bg-white dark:bg-surface border border-neutral-200 dark:border-graphite ${side === 'left' ? 'rounded-l-2xl border-r-0' : 'rounded-r-2xl border-l-0'}`}>
-      {children}
-      {/* Sombra da lombada */}
-      <div className={`pointer-events-none absolute inset-y-0 w-6 from-black/10 dark:from-black/45 to-transparent ${side === 'left' ? 'right-0 bg-gradient-to-l' : 'left-0 bg-gradient-to-r'}`} />
+    <div className="absolute inset-x-0 top-14 sm:top-0 h-[260px] sm:h-[420px] lg:h-[560px] pointer-events-none select-none" aria-hidden="true">
+      <img
+        src="/lava-projetos-light.webp"
+        alt=""
+        className="dark:hidden absolute inset-0 w-full h-full object-cover object-top mix-blend-multiply animate-lava-breathe"
+      />
+      <img
+        src="/lava-projetos.webp"
+        alt=""
+        className="hidden dark:block absolute inset-0 w-full h-full object-cover object-top animate-lava-breathe"
+      />
+
+      {/* Faíscas subindo da lava */}
+      {[
+        { left: '14%', top: '30%', dx: '-10px', delay: '0s' },
+        { left: '29%', top: '24%', dx: '8px', delay: '0.5s' },
+        { left: '43%', top: '20%', dx: '-6px', delay: '1.1s' },
+        { left: '58%', top: '30%', dx: '12px', delay: '0.3s' },
+        { left: '72%', top: '34%', dx: '-12px', delay: '0.8s' },
+        { left: '88%', top: '30%', dx: '6px', delay: '1.3s' },
+      ].map((spark, i) => (
+        <span
+          key={i}
+          className="absolute w-1 h-1 rounded-full bg-ember shadow-[0_0_8px_2px_rgba(255,157,0,0.8)] animate-ember-rise motion-reduce:hidden"
+          style={{ left: spark.left, top: spark.top, '--dx': spark.dx, animationDelay: spark.delay, animationDuration: '2.6s' }}
+        />
+      ))}
+
+      {/* Funde a imagem com o fundo da seção */}
+      <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-ice dark:to-[#050505]" />
     </div>
   );
 }
 
-function BookProjectPage({ project, number, total, language, viewProjectLabel, onEnter, onLeave }) {
+// Pose contínua de cada card a partir da distância (em "cards") até o centro
+function cardPose(o) {
+  const abs = Math.abs(o);
+  const sign = o < 0 ? -1 : 1;
+  const near = Math.min(abs, 1);
+  const far = Math.max(0, Math.min(abs - 1, 1));
+  return {
+    x: `${sign * (near * 72 + far * 32)}%`,
+    scale: 1 - near * 0.2 - far * 0.16,
+    rotateY: -sign * (near * 30 + far * 6),
+    // À esquerda o card some antes de chegar no texto; à direita fica espiando
+    opacity: abs <= 1 ? 1 : abs >= 2 ? 0 : 1 - far * (o < 0 ? 1 : 0.65),
+    zIndex: Math.round(30 - Math.min(abs, 3) * 10),
+    shade: near * 0.5,
+  };
+}
+
+function CarouselCard({ project, index, position, isActive, language, viewLabel, onSelect, onEnter, onLeave }) {
+  const x = useTransform(position, (p) => cardPose(index - p).x);
+  const scale = useTransform(position, (p) => cardPose(index - p).scale);
+  const rotateY = useTransform(position, (p) => cardPose(index - p).rotateY);
+  const opacity = useTransform(position, (p) => cardPose(index - p).opacity);
+  const zIndex = useTransform(position, (p) => cardPose(index - p).zIndex);
+  const shade = useTransform(position, (p) => cardPose(index - p).shade);
+
   return (
-    <div className="flex flex-col h-full">
-      {/* Cabeçalho da página: traço editorial + numeração */}
-      <div className="flex items-center justify-between px-7 xl:px-8 pt-6">
-        <span className="h-1 w-10 rounded-full bg-gradient-brand-strip" />
-        <span className="px-3 py-1 rounded-full border badge-gradient-brand text-xs font-semibold tracking-widest">
-          {padNumber(number)}/{padNumber(total)}
+    <motion.article
+      style={{ x, scale, rotateY, opacity, zIndex }}
+      onClick={isActive ? undefined : onSelect}
+      onMouseEnter={onEnter}
+      onMouseLeave={onLeave}
+      aria-hidden={!isActive}
+      className={`absolute inset-y-0 left-0 right-0 m-auto w-[260px] sm:w-[310px] xl:w-[340px] h-[380px] sm:h-[420px] rounded-2xl overflow-hidden flex flex-col border bg-white/95 dark:bg-transparent dark:bg-gradient-to-b dark:from-[#1c0d09]/95 dark:to-[#0b0b0b]/95 backdrop-blur-md transition-[border-color,box-shadow] duration-500 ${
+        isActive
+          ? 'border-brand/60 shadow-[0_0_0_1px_rgba(229,43,14,0.2),0_30px_70px_-20px_rgba(229,43,14,0.45)] dark:shadow-[0_0_0_1px_rgba(229,43,14,0.25),0_30px_70px_-20px_rgba(229,43,14,0.6)]'
+          : 'border-neutral-200 dark:border-white/10 cursor-pointer shadow-[0_20px_50px_-25px_rgba(0,0,0,0.35)] dark:shadow-[0_20px_50px_-25px_rgba(0,0,0,0.9)]'
+      }`}
+    >
+      {/* Filete de lava no topo do card ativo */}
+      <span className={`absolute top-0 inset-x-0 h-[2px] bg-gradient-brand-strip z-10 transition-opacity duration-500 ${isActive ? 'opacity-100' : 'opacity-0'}`} />
+
+      {/* Imagem inteira, com um fundo desfocado da própria imagem preenchendo as sobras */}
+      <div className="relative h-[46%] overflow-hidden border-b border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-black">
+        <img src={project.image} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover scale-125 blur-xl opacity-40 dark:opacity-50" loading="lazy" />
+        <div className="absolute inset-0 p-3 flex items-center justify-center">
+          <img src={project.image} alt={project.title[language]} className="max-w-full max-h-full w-auto h-auto rounded-md shadow-[0_10px_30px_rgba(0,0,0,0.6)]" loading="lazy" />
+        </div>
+        <span className="absolute top-3 left-3 px-2 py-0.5 rounded-full bg-black/60 border border-white/15 text-[10px] font-semibold tracking-[0.15em] text-white/80">
+          {padNumber(index + 1)}
         </span>
       </div>
-      {/* Print inteiro, sem corte, centralizado no espaço disponível */}
-      <div className="flex-1 min-h-0 flex items-center justify-center px-7 xl:px-8 pt-5">
-        <img
-          src={project.image}
-          alt={project.title[language]}
-          className="block max-w-full max-h-full w-auto h-auto rounded-xl border border-neutral-200 dark:border-graphite shadow-[0_12px_30px_rgba(0,0,0,0.25)]"
-          loading="lazy"
-          draggable={false}
-        />
-      </div>
-      <div className="p-7 xl:p-8 pt-6 xl:pt-6">
-        <h3 className="text-2xl font-bold mb-2 text-gradient-brand">{project.title[language]}</h3>
-        <p className="text-neutral-600 dark:text-muted text-sm mb-4 line-clamp-2">{project.description[language]}</p>
-        <div className="flex flex-wrap gap-2 mb-5">
+
+      <div className="flex-1 flex flex-col p-5 sm:p-6">
+        <h3 className="text-lg sm:text-xl font-bold text-neutral-900 dark:text-white leading-tight mb-2">{project.title[language]}</h3>
+        <p className="text-sm text-neutral-500 dark:text-neutral-400 leading-relaxed line-clamp-2 mb-4">{project.description[language]}</p>
+        <div className="flex flex-wrap gap-1.5 mb-4 max-h-[52px] overflow-hidden">
           {project.techs.map((tech) => (
-            <span key={tech} className="px-3 py-1 text-xs rounded-full bg-neutral-100 dark:bg-white/10 text-neutral-600 dark:text-neutral-300">
-              {tech}
-            </span>
+            <span key={tech} className="px-2 py-0.5 rounded-full text-[11px] bg-neutral-100 dark:bg-white/[0.06] text-neutral-600 dark:text-neutral-300">{tech}</span>
           ))}
         </div>
         <a
           href={project.demoUrl}
           target="_blank"
           rel="noopener noreferrer"
-          onMouseEnter={onEnter}
-          onMouseLeave={onLeave}
-          className="block text-center py-2 badge-gradient-brand hover-gradient-brand text-black dark:text-white rounded-lg font-medium transition-colors border"
+          tabIndex={isActive ? 0 : -1}
+          className={`mt-auto inline-flex items-center gap-2 text-sm font-semibold text-brand dark:text-brand-light hover:text-brand-light dark:hover:text-ember transition-colors ${isActive ? '' : 'pointer-events-none'}`}
         >
-          {viewProjectLabel}
+          {viewLabel} <ArrowRight className="w-4 h-4" />
         </a>
       </div>
-    </div>
+
+      {/* Cards de trás ficam na sombra */}
+      <motion.div style={{ opacity: shade }} className="absolute inset-0 bg-white dark:bg-black pointer-events-none" />
+    </motion.article>
   );
 }
 
-function BookTextPage({ kicker, title, text, cta, href, external, onEnter, onLeave }) {
-  return (
-    <div className="flex flex-col justify-center h-full p-10 xl:p-14">
-      <span className="h-1.5 w-16 rounded-full bg-gradient-brand-strip mb-8" />
-      {kicker && <span className="text-xs font-semibold tracking-[0.2em] uppercase text-neutral-500 dark:text-muted mb-4">{kicker}</span>}
-      <h3 className="text-4xl xl:text-5xl font-bold leading-[1.08] mb-5">{title}</h3>
-      <p className="text-neutral-600 dark:text-muted text-lg mb-10 max-w-sm">{text}</p>
-      <a
-        href={href}
-        {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-        onMouseEnter={onEnter}
-        onMouseLeave={onLeave}
-        className="self-start px-7 py-3 bg-gradient-brand text-white font-semibold rounded-lg hover:brightness-110 hover:shadow-[0_0_22px_rgba(229,43,14,0.42)] transition-all duration-300 inline-flex items-center gap-2"
-      >
-        {cta} <ArrowRight className="w-5 h-5" />
-      </a>
-    </div>
-  );
-}
+// Seção inteira: fica presa na tela e o scroll vai girando o carrossel
+function ProjectsShowcase({ projects, language, p, onEnter, onLeave }) {
+  const sectionRef = useRef(null);
+  const n = projects.length;
+  const [active, setActive] = useState(0);
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end end'] });
+  const raw = useTransform(scrollYProgress, [0.06, 0.94], [0, n - 1], { clamp: true });
+  const position = useSpring(raw, { stiffness: 140, damping: 28, mass: 0.6 });
 
-// Fatia do scroll em que cada folha vira, com uma pausa no início e no fim
-function leafRange(index, count) {
-  const slice = 0.84 / count;
-  const start = 0.08 + index * slice;
-  return [start, start + slice * 0.8];
-}
+  useMotionValueEvent(position, 'change', (v) => {
+    const next = Math.min(n - 1, Math.max(0, Math.round(v)));
+    setActive((cur) => (cur === next ? cur : next));
+  });
 
-function BookCover({ p, count }) {
-  return (
-    <div className="relative h-full overflow-hidden rounded-r-2xl rounded-l-md border border-brand-dark/60 text-white bg-[radial-gradient(ellipse_at_30%_15%,rgba(229,43,14,0.30),transparent_55%),radial-gradient(ellipse_at_95%_100%,rgba(107,16,8,0.6),transparent_60%),linear-gradient(160deg,#190604_0%,#050505_70%)] shadow-[0_30px_80px_rgba(0,0,0,0.55)]">
-      {/* Lombada da capa com um filete de lava */}
-      <div className="absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-black/70 to-transparent" />
-      <div className="absolute inset-y-0 left-4 w-[3px] bg-lava animate-lava-flow opacity-80" />
-
-      <div className="relative h-full flex flex-col justify-between p-10 xl:p-14 pl-14 xl:pl-16">
-        <div className="flex items-center justify-between">
-          <img src="/m-degrade.png" alt="" className="w-14" draggable={false} />
-          <span className="px-3 py-1 rounded-full border border-brand/60 text-xs font-semibold tracking-widest">
-            {padNumber(count)} {p.countLabel}
-          </span>
-        </div>
-        <div>
-          <span className="block text-xs font-semibold tracking-[0.3em] uppercase text-muted mb-6">{p.coverKicker}</span>
-          <h2 className="text-5xl xl:text-6xl font-bold leading-[1.02] mb-8">
-            {p.titlePrefix} <br />
-            <span className="text-gradient-brand">{p.titleHighlight}</span>
-          </h2>
-          <span className="block h-1.5 w-20 rounded-full bg-gradient-brand-strip" />
-        </div>
-        <div className="flex items-center gap-3 text-sm text-muted">
-          <ArrowDown className="w-4 h-4 text-brand animate-bounce" /> {p.coverHint}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function BookContentsPage({ projects, p, language }) {
-  return (
-    <div className="flex flex-col h-full p-10 xl:p-14">
-      <div className="flex items-center justify-between mb-10">
-        <span className="h-1.5 w-16 rounded-full bg-gradient-brand-strip" />
-        <span className="text-xs font-semibold tracking-[0.3em] uppercase text-neutral-500 dark:text-muted">{p.contentsTitle}</span>
-      </div>
-      <p className="text-neutral-600 dark:text-muted text-lg max-w-sm mb-8">{p.subtitle}</p>
-      <ol className="flex-1 flex flex-col justify-center divide-y divide-neutral-200 dark:divide-graphite">
-        {projects.map((project, i) => (
-          <li key={project.id} className="flex items-baseline gap-5 py-4">
-            <span className="text-brand font-semibold tracking-widest text-sm">{padNumber(i + 1)}</span>
-            <span className="font-display font-semibold text-lg">{project.title[language]}</span>
-          </li>
-        ))}
-      </ol>
-      <div className="flex items-center gap-3 text-sm text-neutral-500 dark:text-muted mt-8">
-        <ArrowDown className="w-4 h-4 text-brand animate-bounce" /> {p.scrollHint}
-      </div>
-    </div>
-  );
-}
-
-function BookLeaf({ index, count, progress, front, back, bareFront = false }) {
-  const [start, end] = leafRange(index, count);
-  const rotateY = useTransform(progress, [start, end], [0, -180]);
-  // Antes de virar: as primeiras folhas ficam por cima. Depois: as últimas viradas ficam por cima.
-  const zIndex = useTransform(rotateY, (r) => (r < -90 ? 20 + index : 20 + count - index));
-  const frontShade = useTransform(rotateY, [0, -90], [0, 0.5]);
-  const backShade = useTransform(rotateY, [-90, -180], [0.5, 0]);
-  const frontPointer = useTransform(rotateY, (r) => (r > -90 ? 'auto' : 'none'));
-  const backPointer = useTransform(rotateY, (r) => (r <= -90 ? 'auto' : 'none'));
-  const faceClass = 'absolute inset-0 [backface-visibility:hidden] [-webkit-backface-visibility:hidden]';
+  // Clicar num card de trás (ou num pontinho) rola até ele
+  const scrollToProject = (i) => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    const travel = el.offsetHeight - window.innerHeight;
+    const progress = 0.06 + (i / (n - 1)) * 0.88;
+    window.scrollTo({ top: top + progress * travel, behavior: 'smooth' });
+  };
 
   return (
-    <motion.div
-      className="absolute top-0 right-0 w-1/2 h-full [transform-style:preserve-3d]"
-      style={{ rotateY, zIndex, transformOrigin: 'left center' }}
+    <section
+      id="projetos"
+      ref={sectionRef}
+      style={{ height: `${(n - 1) * 70 + 100}vh` }}
+      className="relative bg-ice dark:bg-[#050505] text-neutral-900 dark:text-white"
     >
-      <motion.div className={faceClass} style={{ pointerEvents: frontPointer }}>
-        {bareFront ? front : <BookPageShell side="right">{front}</BookPageShell>}
-        <motion.div className="absolute inset-0 rounded-r-2xl bg-black pointer-events-none" style={{ opacity: frontShade }} />
-      </motion.div>
-      <motion.div className={faceClass} style={{ rotateY: 180, pointerEvents: backPointer }}>
-        <BookPageShell side="left">{back}</BookPageShell>
-        <motion.div className="absolute inset-0 rounded-l-2xl bg-black pointer-events-none" style={{ opacity: backShade }} />
-      </motion.div>
-    </motion.div>
-  );
-}
+      <div className="sticky top-0 h-screen overflow-hidden flex flex-col">
+        <LavaRift />
 
-function ProjectsBook({ projects, t, language, onEnter, onLeave }) {
-  const bookRef = useRef(null);
-  const { scrollYProgress } = useScroll({ target: bookRef, offset: ['start start', 'end end'] });
-  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 28, mass: 0.4 });
-  const p = t.projects;
+        <div className="relative flex-1 max-w-7xl w-full mx-auto px-6 pt-24 pb-8 lg:pt-28 grid lg:grid-cols-[0.8fr_1.7fr] content-center gap-8 lg:gap-6 items-center">
+          <div className="relative z-40 text-center lg:text-left">
+            <div className="inline-flex items-center gap-2.5 mb-3 lg:mb-5">
+              <span className="w-2 h-2 rounded-full bg-brand-light shadow-[0_0_10px_2px_rgba(255,90,0,0.8)]" />
+              <span className="text-xs font-semibold tracking-[0.3em] uppercase text-brand dark:text-brand-light">{p.kicker}</span>
+            </div>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold leading-[1.05] mb-3 lg:mb-5 text-neutral-900 dark:text-white">
+              {p.titlePrefix} <span className="text-gradient-brand">{p.titleHighlight}</span>
+            </h2>
+            <p className="hidden sm:block text-neutral-600 dark:text-neutral-400 text-lg leading-relaxed mb-8 max-w-md mx-auto lg:mx-0">{p.subtitle}</p>
+            <a
+              href="https://github.com/mizaeldragon"
+              target="_blank"
+              rel="noopener noreferrer"
+              onMouseEnter={onEnter}
+              onMouseLeave={onLeave}
+              className="hidden sm:inline-flex items-center gap-2 px-6 py-3 rounded-full border border-brand/70 text-neutral-900 dark:text-white hover:text-white text-sm font-semibold shadow-[0_0_24px_-6px_rgba(229,43,14,0.5)] dark:shadow-[0_0_24px_-6px_rgba(229,43,14,0.7)] hover:bg-brand hover:border-brand transition-colors"
+            >
+              {p.allProjects} <ArrowRight className="w-4 h-4" />
+            </a>
+          </div>
 
-  const githubPage = (
-    <BookTextPage title={p.githubTitle} text={p.githubText} cta={p.githubCta} href="https://github.com/mizaeldragon" external onEnter={onEnter} onLeave={onLeave} />
-  );
-  const pages = [
-    ...projects.map((project, i) => (
-      <BookProjectPage key={project.id} project={project} number={i + 1} total={projects.length} language={language} viewProjectLabel={p.viewProject} onEnter={onEnter} onLeave={onLeave} />
-    )),
-    <BookTextPage key="closing" title={p.closingTitle} text={p.closingText} cta={p.closingCta} href="#contato" onEnter={onEnter} onLeave={onLeave} />,
-  ];
-  // Com número ímpar de páginas, o GitHub fecha a última folha; senão ele fica na página de baixo
-  const githubInLeaves = pages.length % 2 === 1;
-  if (githubInLeaves) pages.push(<React.Fragment key="github">{githubPage}</React.Fragment>);
-  // A primeira folha é a capa: por dentro dela vem o sumário
-  const leaves = [{
-    front: <BookCover p={p} count={projects.length} />,
-    back: <BookContentsPage projects={projects} p={p} language={language} />,
-    bareFront: true,
-  }];
-  for (let i = 0; i < pages.length; i += 2) leaves.push({ front: pages[i], back: pages[i + 1] });
-
-  // Fechado, o livro fica centralizado (só a capa); ao abrir, desliza para mostrar as duas páginas
-  const [coverStart, coverEnd] = leafRange(0, leaves.length);
-  const bookX = useTransform(progress, [coverStart, coverEnd], ['-25%', '0%']);
-  const spineOpacity = useTransform(progress, [coverStart, coverEnd], [0, 1]);
-
-  return (
-    <div ref={bookRef} className="relative" style={{ height: `${(leaves.length * 0.85 + 1) * 100}vh` }}>
-      <div className="sticky top-0 h-screen flex items-center pt-20 pb-6">
-        <div className="relative w-full max-w-6xl mx-auto px-6">
-          <motion.div className="relative [perspective:2400px]" style={{ x: bookX, height: 'min(640px, calc(100vh - 150px))' }}>
-            {/* Página direita fixa: aparece quando todas as folhas já viraram */}
-            <div className="absolute top-0 right-0 w-1/2 h-full">
-              <BookPageShell side="right">
-                {githubInLeaves ? (
-                  <div className="flex items-center justify-center h-full">
-                    <img src="/m-degrade.png" alt="" className="w-24 opacity-20" draggable={false} />
-                  </div>
-                ) : githubPage}
-              </BookPageShell>
+          <div className="min-w-0">
+            <div
+              style={{ perspective: '1400px' }}
+              className="relative h-[380px] sm:h-[420px] [transform-style:preserve-3d]"
+            >
+              {/* Brilho de lava embaixo do card ativo */}
+              <div className="absolute left-1/2 -translate-x-1/2 -bottom-10 w-[70%] h-20 rounded-full bg-brand/20 dark:bg-brand/35 blur-3xl pointer-events-none" />
+              {projects.map((project, i) => (
+                <CarouselCard
+                  key={project.id}
+                  project={project}
+                  index={i}
+                  position={position}
+                  isActive={i === active}
+                  language={language}
+                  viewLabel={p.viewProject}
+                  onSelect={() => scrollToProject(i)}
+                  onEnter={onEnter}
+                  onLeave={onLeave}
+                />
+              ))}
             </div>
 
-            {leaves.map((leaf, i) => (
-              <BookLeaf key={i} index={i} count={leaves.length} progress={progress} front={leaf.front} back={leaf.back} bareFront={leaf.bareFront} />
-            ))}
-
-            {/* Lombada */}
-            <motion.div style={{ opacity: spineOpacity }} className="pointer-events-none absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-px bg-gradient-to-b from-transparent via-brand/40 to-transparent z-50" />
-          </motion.div>
+            {/* Progresso: contador + pontinhos */}
+            <div className="mt-8 lg:mt-12 flex items-center justify-center gap-4">
+              <span className="text-xs font-semibold tracking-[0.2em] text-neutral-600 dark:text-white/70 tabular-nums">{padNumber(active + 1)}</span>
+              <div className="flex items-center gap-2">
+                {projects.map((project, i) => (
+                  <button
+                    key={project.id}
+                    type="button"
+                    onClick={() => scrollToProject(i)}
+                    aria-label={`${padNumber(i + 1)} · ${project.title[language]}`}
+                    aria-current={i === active}
+                    className={`h-2 rounded-full transition-all duration-300 ${i === active ? 'w-8 bg-gradient-brand-strip' : 'w-2 bg-neutral-300 dark:bg-white/25 hover:bg-neutral-400 dark:hover:bg-white/50'}`}
+                  />
+                ))}
+              </div>
+              <span className="text-xs font-semibold tracking-[0.2em] text-neutral-400 dark:text-white/30 tabular-nums">{padNumber(n)}</span>
+            </div>
+            <p className="mt-3 text-center text-[11px] tracking-[0.25em] uppercase text-neutral-400 dark:text-white/35">{p.scrollHint}</p>
+          </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -766,10 +751,7 @@ export default function App() {
   // --- Scroll Progress ---
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 100, damping: 30, restDelta: 0.001 });
-  const projectsSectionRef = useRef(null);
-  const { scrollYProgress: projectsProgress } = useScroll({ target: projectsSectionRef, offset: ['start end', 'end start'] });
   const t = translations[language];
-  const reduceMotion = useReducedMotion();
   const differentialIcons = [Code2, Layers, Zap, ShieldCheck];
 
   const applyTheme = (darkMode) => {
@@ -1024,7 +1006,7 @@ export default function App() {
             <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
               <a href="#projetos" 
                  onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}
-                 className="px-8 py-4 bg-gradient-brand text-white font-semibold rounded-lg hover:brightness-110 hover:shadow-[0_0_22px_rgba(229,43,14,0.42)] transition-all duration-300 flex items-center justify-center gap-2">
+                 className="px-8 py-4 btn-lava text-white font-semibold rounded-lg hover:brightness-110 hover:shadow-[0_0_22px_rgba(229,43,14,0.42)] transition-all duration-300 flex items-center justify-center gap-2">
                 {t.hero.ctaProjects} <ArrowRight className="w-5 h-5" />
               </a>
               <a href="#contato"
@@ -1086,79 +1068,36 @@ export default function App() {
         <div className="max-w-7xl mx-auto px-6">
           <motion.div 
             initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={staggerContainer}
-            className="grid lg:grid-cols-2 gap-16 items-center"
+            className="grid lg:grid-cols-[1fr_1.05fr] gap-12 xl:gap-16 items-center"
           >
             <motion.div variants={fadeInUp}>
-              <h2 className="text-3xl md:text-4xl font-bold mb-6">{t.about.titlePrefix} <span className="text-gradient-brand">{t.about.titleHighlight}</span></h2>
-              <p className="text-neutral-600 dark:text-muted leading-relaxed mb-6 text-lg">
+              <div className="flex items-center gap-3 mb-6">
+                <span className="h-1.5 w-12 rounded-full bg-gradient-brand-strip" />
+                <span className="text-xs font-semibold tracking-[0.3em] uppercase text-neutral-500 dark:text-muted">{t.about.kicker}</span>
+              </div>
+              <h2 className="text-4xl md:text-5xl font-bold leading-[1.05] mb-6">
+                {t.about.titlePrefix} <br className="hidden sm:block" />
+                <span className="text-gradient-brand">{t.about.titleHighlight}</span>
+              </h2>
+              <p className="text-neutral-600 dark:text-muted leading-relaxed mb-10 text-lg">
                 {t.about.description}
               </p>
-              <div className="flex gap-4">
-                <div className="p-4 border border-neutral-200 dark:border-graphite rounded-lg flex-1 bg-white/50 dark:bg-surface">
-                  <h4 className="text-3xl font-bold text-gradient-brand mb-1">+2</h4>
-                  <p className="text-sm text-neutral-500 dark:text-muted">{t.about.expLabel}</p>
-                </div>
-                <div className="p-4 border border-neutral-200 dark:border-graphite rounded-lg flex-1 bg-white/50 dark:bg-surface">
-                  <h4 className="text-3xl font-bold text-gradient-brand mb-1">+30</h4>
-                  <p className="text-sm text-neutral-500 dark:text-muted">{t.about.projectsLabel}</p>
-                </div>
+              <div className="grid grid-cols-2 gap-4">
+                <AboutStat value="+4" label={t.about.expLabel} detail={t.about.expDetail} />
+                <AboutStat value="+30" label={t.about.projectsLabel} detail={t.about.projectsDetail} />
               </div>
             </motion.div>
 
-            <motion.div variants={fadeInUp} className="grid grid-cols-2 gap-4">
-              {[
-                { icon: Layout, ...t.about.skills[0] },
-                { icon: Server, ...t.about.skills[1] },
-                { icon: Database, ...t.about.skills[2] },
-                { icon: Plug, ...t.about.skills[3] },
-              ].map((skill, idx) => (
-                <div key={idx} className="p-6 bg-white dark:bg-surface border border-neutral-200 dark:border-graphite rounded-xl card-hover transition-all">
-                  <skill.icon className="w-8 h-8 text-brand mb-4" />
-                  <h3 className="font-semibold text-lg mb-2">{skill.title}</h3>
-                  <p className="text-sm text-neutral-500 dark:text-muted">{skill.desc}</p>
-                </div>
-              ))}
+            <motion.div variants={fadeInUp}>
+              <StackGrid about={t.about} />
             </motion.div>
           </motion.div>
         </div>
       </section>
 
       {/* --- 4. Projetos Principais --- */}
-      <section id="projetos" ref={projectsSectionRef} className="py-24 lg:py-0 relative">
-        {/* Background sutil para diferenciar a seção */}
-        <div className="absolute inset-0 bg-neutral-100/50 dark:bg-white/[0.02] -z-10" />
+      <ProjectsShowcase projects={projectsData} language={language} p={t.projects} onEnter={handleMouseEnter} onLeave={handleMouseLeave} />
 
-        {/* Desktop: livro que folheia com o scroll */}
-        {!reduceMotion && (
-          <div className="hidden lg:block">
-            <ProjectsBook projects={projectsData} t={t} language={language} onEnter={handleMouseEnter} onLeave={handleMouseLeave} />
-          </div>
-        )}
-
-        {/* Mobile (ou movimento reduzido): grade de cards */}
-        <div className={`max-w-7xl mx-auto px-6 ${reduceMotion ? 'lg:py-24' : 'lg:hidden'}`}>
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp} className="text-center mb-16">
-            <h2 className="text-3xl md:text-5xl font-bold mb-4">{t.projects.titlePrefix} <span className="text-gradient-brand">{t.projects.titleHighlight}</span></h2>
-            <p className="text-neutral-600 dark:text-muted max-w-2xl mx-auto">{t.projects.subtitle}</p>
-          </motion.div>
-
-          <div className="grid md:grid-cols-2 gap-8 [perspective:1200px]">
-            {projectsData.map((project, idx) => (
-              <ProjectCard
-                key={project.id}
-                project={project}
-                idx={idx}
-                total={projectsData.length}
-                progress={projectsProgress}
-                language={language}
-                onEnter={handleMouseEnter}
-                onLeave={handleMouseLeave}
-                viewProjectLabel={t.projects.viewProject}
-              />
-            ))}
-          </div>
-        </div>
-      </section>
       {/* --- 5. Diferenciais --- */}
       <section className="py-24 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-neutral-100/40 to-neutral-100/70 dark:via-white/[0.015] dark:to-white/[0.03] -z-20" />
@@ -1241,7 +1180,7 @@ export default function App() {
                           className="w-full px-4 py-3 rounded-lg bg-neutral-100 dark:bg-white/10 border border-transparent focus:border-brand focus:ring-1 focus:ring-brand outline-none transition-all dark:text-white resize-none placeholder-neutral-400"></textarea>
               </div>
               <button type="submit" onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}
-                      className="mt-2 flex items-center justify-center gap-2 w-full md:w-auto md:self-end px-8 py-4 bg-gradient-brand text-white font-bold rounded-lg hover:brightness-110 hover:shadow-[0_0_22px_rgba(229,43,14,0.42)] transition-all duration-300">
+                      className="mt-2 flex items-center justify-center gap-2 w-full md:w-auto md:self-end px-8 py-4 btn-lava text-white font-bold rounded-lg hover:brightness-110 hover:shadow-[0_0_22px_rgba(229,43,14,0.42)] transition-all duration-300">
                 {t.contact.submit}
               </button>
             </form>
