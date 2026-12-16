@@ -1,5 +1,5 @@
 ﻿import React, { useState, useEffect, useRef, useId } from 'react';
-import { motion, useScroll, useSpring, useTransform, useReducedMotion, useMotionValue, useMotionValueEvent } from 'framer-motion';
+import { motion, useScroll, useSpring, useTransform, useReducedMotion, useMotionValue, useMotionValueEvent, useInView } from 'framer-motion';
 import { Sun, Moon, Github, Linkedin, Mail, Code2, Zap, Layout, ArrowRight, ArrowDown, ExternalLink, CheckCircle, Server, Database, Plug, Layers, ShieldCheck } from 'lucide-react';
 // --- Variáveis de Animação ---
 const fadeInUp = {
@@ -131,6 +131,25 @@ const translations = {
       allProjects: 'Ver todos os projetos',
       scrollHint: 'Role para ver os projetos',
     },
+    github: {
+      kicker: 'Código no dia a dia',
+      titlePrefix: 'Atividade no',
+      titleHighlight: 'GitHub',
+      subtitle: 'Minhas contribuições públicas, atualizadas automaticamente direto do GitHub.',
+      viewProfile: 'Ver perfil no GitHub',
+      loading: 'Carregando contribuições...',
+      error: 'Não foi possível carregar as contribuições agora.',
+      lastYear: 'Último ano',
+      yearLabel: 'Período',
+      totalLast: (n) => `${n} contribuições no último ano`,
+      totalYear: (n, y) => `${n} contribuições em ${y}`,
+      none: (d) => `Nenhuma contribuição em ${d}`,
+      some: (n, d) => `${n} ${n === 1 ? 'contribuição' : 'contribuições'} em ${d}`,
+      days: ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'],
+      less: 'Menos',
+      more: 'Mais',
+      publicNote: 'Contribuições públicas do perfil @mizaeldragon',
+    },
     differentials: {
       badge: 'Diferenciais',
       titlePrefix: 'Entrega com foco em',
@@ -196,6 +215,25 @@ const translations = {
       viewProject: 'View project',
       allProjects: 'View all projects',
       scrollHint: 'Scroll to browse the projects',
+    },
+    github: {
+      kicker: 'Coding every day',
+      titlePrefix: 'Activity on',
+      titleHighlight: 'GitHub',
+      subtitle: 'My public contributions, updated automatically straight from GitHub.',
+      viewProfile: 'View GitHub profile',
+      loading: 'Loading contributions...',
+      error: 'Could not load contributions right now.',
+      lastYear: 'Last year',
+      yearLabel: 'Period',
+      totalLast: (n) => `${n} contributions in the last year`,
+      totalYear: (n, y) => `${n} contributions in ${y}`,
+      none: (d) => `No contributions on ${d}`,
+      some: (n, d) => `${n} ${n === 1 ? 'contribution' : 'contributions'} on ${d}`,
+      days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+      less: 'Less',
+      more: 'More',
+      publicNote: 'Public contributions from @mizaeldragon',
     },
     differentials: {
       badge: 'Differentials',
@@ -1209,6 +1247,253 @@ function Hero({ t, onEnter, onLeave, language }) {
   );
 }
 
+// --- Atividade no GitHub: calendário de contribuições ao vivo, nas cores de lava ---
+const GITHUB_USER = 'mizaeldragon';
+const contribLevelClass = [
+  'bg-neutral-200/80 dark:bg-white/[0.06]',
+  'bg-[#FFD3C2] dark:bg-[#4A0D06]',
+  'bg-[#FF9A75] dark:bg-[#8F1A0A]',
+  'bg-[#E52B0E] dark:bg-[#E52B0E]',
+  'bg-[#FF5A00] dark:bg-[#FF7A1A] shadow-[0_0_6px_rgba(255,90,0,0.7)]',
+];
+
+const parseDay = (s) => new Date(`${s}T00:00:00`);
+const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+// Monta as colunas (semanas, começando no domingo) de um intervalo de datas
+function buildWeeks(byDate, start, end) {
+  const first = new Date(start);
+  first.setDate(first.getDate() - first.getDay());
+  const weeks = [];
+  for (let d = new Date(first); d <= end; d.setDate(d.getDate() + 7)) {
+    const week = [];
+    for (let i = 0; i < 7; i++) {
+      const day = new Date(d);
+      day.setDate(day.getDate() + i);
+      if (day < start || day > end) week.push(null);
+      else {
+        const key = dayKey(day);
+        week.push(byDate.get(key) || { date: key, count: 0, level: 0 });
+      }
+    }
+    weeks.push(week);
+  }
+  return weeks;
+}
+
+function GitHubActivity({ t, language, onEnter, onLeave }) {
+  const g = t.github;
+  const [data, setData] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [period, setPeriod] = useState('last');
+  const [tip, setTip] = useState(null);
+  const gridRef = useRef(null);
+  const scrollRef = useRef(null);
+  const inView = useInView(gridRef, { once: true, margin: '-80px' });
+
+  useEffect(() => {
+    const ctrl = new AbortController();
+    fetch(`https://github-contributions-api.jogruber.de/v4/${GITHUB_USER}`, { signal: ctrl.signal })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((json) => setData(json))
+      .catch((err) => { if (err.name !== 'AbortError') setFailed(true); });
+    return () => ctrl.abort();
+  }, []);
+
+  const view = React.useMemo(() => {
+    if (!data) return null;
+    const byDate = new Map(data.contributions.map((c) => [c.date, c]));
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    let start;
+    let end;
+    if (period === 'last') {
+      end = today;
+      start = new Date(today);
+      start.setDate(start.getDate() - 364);
+    } else {
+      start = new Date(Number(period), 0, 1);
+      end = new Date(Number(period), 11, 31);
+      if (end > today) end = today;
+    }
+    const weeks = buildWeeks(byDate, start, end);
+    const total = weeks.flat().reduce((sum, c) => sum + (c ? c.count : 0), 0);
+    // Rótulo do mês na primeira semana em que ele começa
+    const monthFmt = new Intl.DateTimeFormat(language, { month: 'short' });
+    const months = [];
+    for (let i = 0; i < weeks.length; i++) {
+      const firstDay = weeks[i].find(Boolean);
+      const prevDay = i > 0 ? weeks[i - 1].find(Boolean) : null;
+      const m = firstDay ? parseDay(firstDay.date).getMonth() : -1;
+      const prevM = prevDay ? parseDay(prevDay.date).getMonth() : -2;
+      months.push(firstDay && m !== prevM ? monthFmt.format(parseDay(firstDay.date)).replace('.', '') : '');
+    }
+    if (months.length > 1 && months[0] && months[1]) months[0] = '';
+    return { weeks, total, months };
+  }, [data, period, language]);
+
+  // No celular o gráfico rola na horizontal: começa mostrando as semanas mais recentes
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return undefined;
+    const toEnd = () => { el.scrollLeft = el.scrollWidth; };
+    toEnd();
+    const ro = new ResizeObserver(toEnd);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [view]);
+
+  // A dica some quando a página rola (no celular ela aparece com um toque)
+  useEffect(() => {
+    const hideTip = () => setTip(null);
+    window.addEventListener('scroll', hideTip, { passive: true });
+    return () => window.removeEventListener('scroll', hideTip);
+  }, []);
+
+  const weekCount = view ? view.weeks.length : 53;
+  const years = data ? Object.keys(data.total).filter((y) => /^\d{4}$/.test(y)).sort((a, b) => b - a) : [];
+  const dateFmt = new Intl.DateTimeFormat(language, { day: 'numeric', month: 'long', year: 'numeric' });
+  const totalLabel = view
+    ? (period === 'last' ? g.totalLast(view.total) : g.totalYear(view.total, period))
+    : '';
+
+  return (
+    <section id="github" className="py-24 relative">
+      <div className="max-w-7xl mx-auto px-6">
+        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp} className="mb-10">
+          <div className="flex items-center gap-3 mb-5">
+            <span className="h-1.5 w-12 rounded-full bg-gradient-brand-strip" />
+            <span className="text-xs font-semibold tracking-[0.3em] uppercase text-neutral-500 dark:text-muted">{g.kicker}</span>
+          </div>
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+            <div>
+              <h2 className="text-4xl md:text-5xl font-bold leading-[1.05] mb-3">
+                {g.titlePrefix} <span className="text-gradient-brand">{g.titleHighlight}</span>
+              </h2>
+              <p className="text-neutral-600 dark:text-muted text-lg max-w-xl">{g.subtitle}</p>
+            </div>
+            <a
+              href={`https://github.com/${GITHUB_USER}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              onMouseEnter={onEnter}
+              onMouseLeave={onLeave}
+              className="self-start md:self-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-brand/60 text-sm font-semibold hover:bg-brand hover:text-white hover:border-brand transition-colors"
+            >
+              <Github className="w-4 h-4" /> {g.viewProfile}
+            </a>
+          </div>
+        </motion.div>
+
+        <div className="grid lg:grid-cols-[1fr_auto] gap-6 items-start">
+          <div className="relative rounded-2xl border border-neutral-200 dark:border-graphite bg-white/80 dark:bg-surface p-5 sm:p-6 min-w-0">
+            <div className="flex items-center justify-between gap-4 mb-5">
+              <p className="font-semibold text-base sm:text-lg">
+                {view ? totalLabel : failed ? g.error : g.loading}
+              </p>
+              {/* Seletor de ano no celular */}
+              {years.length > 0 && (
+                <select
+                  value={period}
+                  onChange={(e) => setPeriod(e.target.value)}
+                  aria-label={g.yearLabel}
+                  className="lg:hidden rounded-lg border border-neutral-200 dark:border-graphite bg-transparent px-2 py-1 text-sm"
+                >
+                  <option value="last">{g.lastYear}</option>
+                  {years.map((y) => <option key={y} value={y}>{y}</option>)}
+                </select>
+              )}
+            </div>
+
+            <div ref={scrollRef} className="overflow-x-auto pb-2 -mx-1 px-1">
+              <div ref={gridRef} className="flex flex-col gap-2 min-w-[680px]">
+                {/* Meses */}
+                <div className="grid gap-[3px] pl-9 text-[11px] text-neutral-500 dark:text-muted h-4" style={{ gridTemplateColumns: `repeat(${weekCount}, minmax(0, 1fr))` }}>
+                  {(view ? view.months : Array(weekCount).fill('')).map((m, i) => (
+                    <span key={i} className="overflow-visible whitespace-nowrap">{m}</span>
+                  ))}
+                </div>
+                <div className="flex gap-2">
+                  {/* Dias da semana */}
+                  <div className="grid grid-rows-7 gap-[3px] w-7 shrink-0 text-[11px] text-neutral-500 dark:text-muted">
+                    {g.days.map((d, i) => (
+                      <span key={i} className="flex items-center">{i % 2 === 1 ? d : ''}</span>
+                    ))}
+                  </div>
+                  {/* Quadradinhos: preenchem a largura do cartão */}
+                  <div className="flex-1 grid gap-[3px]" style={{ gridTemplateColumns: `repeat(${weekCount}, minmax(0, 1fr))` }}>
+                    {(view ? view.weeks : Array.from({ length: weekCount }, () => Array(7).fill(null))).map((week, wi) => (
+                      <div key={wi} className="grid grid-rows-7 gap-[3px]">
+                        {week.map((c, di) => (
+                          <span
+                            key={di}
+                            onMouseEnter={(e) => {
+                              if (!c) return;
+                              const r = e.currentTarget.getBoundingClientRect();
+                              const label = c.count === 0 ? g.none(dateFmt.format(parseDay(c.date))) : g.some(c.count, dateFmt.format(parseDay(c.date)));
+                              setTip({ x: r.left + r.width / 2, y: r.top, label });
+                            }}
+                            onMouseLeave={() => setTip(null)}
+                            style={{ transitionDelay: inView ? `${wi * 14 + di * 6}ms` : '0ms' }}
+                            className={`aspect-square w-full rounded-[3px] transition-[opacity,transform] duration-500 ${
+                              c ? contribLevelClass[c.level] : view ? 'bg-transparent' : 'bg-neutral-200/80 dark:bg-white/[0.06] animate-pulse'
+                            } ${inView ? 'opacity-100 scale-100' : 'opacity-0 scale-50'} ${c ? 'hover:ring-2 hover:ring-brand/70' : ''}`}
+                          />
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-[11px] text-neutral-500 dark:text-muted">
+              <span>{g.publicNote}</span>
+              <span className="flex items-center gap-1.5">
+                {g.less}
+                {contribLevelClass.map((cls, i) => <span key={i} className={`w-[11px] h-[11px] rounded-[3px] ${cls}`} />)}
+                {g.more}
+              </span>
+            </div>
+          </div>
+
+          {/* Seletor de ano no desktop, como no GitHub */}
+          {years.length > 0 && (
+            <div className="hidden lg:flex flex-col gap-1.5 w-32">
+              {['last', ...years].map((y) => (
+                <button
+                  key={y}
+                  type="button"
+                  onClick={() => setPeriod(y)}
+                  onMouseEnter={onEnter}
+                  onMouseLeave={onLeave}
+                  className={`text-left px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
+                    period === y
+                      ? 'btn-lava text-white'
+                      : 'text-neutral-500 dark:text-muted hover:text-brand hover:bg-brand/10'
+                  }`}
+                >
+                  {y === 'last' ? g.lastYear : y}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Dica com a data e as contribuições do quadradinho */}
+      {tip && (
+        <div
+          className="fixed z-50 -translate-x-1/2 -translate-y-full -mt-2 px-3 py-1.5 rounded-lg bg-neutral-900 text-white text-xs font-medium whitespace-nowrap pointer-events-none shadow-lg"
+          style={{ left: tip.x, top: tip.y - 6 }}
+        >
+          {tip.label}
+        </div>
+      )}
+    </section>
+  );
+}
+
 export default function App() {
   // --- Estados ---
   const [isDark, setIsDark] = useState(true);
@@ -1459,6 +1744,9 @@ export default function App() {
 
       {/* --- 4. Projetos Principais --- */}
       <ProjectsShowcase projects={projectsData} language={language} p={t.projects} onEnter={handleMouseEnter} onLeave={handleMouseLeave} />
+
+      {/* --- 4.1 Atividade no GitHub --- */}
+      <GitHubActivity t={t} language={language} onEnter={handleMouseEnter} onLeave={handleMouseLeave} />
 
       {/* --- 5. Diferenciais --- */}
       <section className="py-24 relative overflow-hidden">
