@@ -1321,9 +1321,12 @@ function GitHubActivity({ t, language, onEnter, onLeave }) {
       months.push(firstDay && m !== prevM ? monthFmt.format(parseDay(firstDay.date)).replace('.', '') : '');
     }
     if (months.length > 1 && months[0] && months[1]) months[0] = '';
-    // Ordem em que os dias com contribuição acendem: coluna por coluna, de cima para baixo
+    // Ordem em que os dias com contribuição acendem
     const order = new Map();
-    weeks.forEach((week) => week.forEach((c) => { if (c && c.level > 0) order.set(c.date, order.size); }));
+    // linha por linha: cada dia da semana atravessa o ano da esquerda para a direita
+    for (let d = 0; d < 7; d++) {
+      weeks.forEach((week) => { const c = week[d]; if (c && c.level > 0) order.set(c.date, order.size); });
+    }
     return { weeks, total, months, order, lit: Math.max(1, order.size) };
   }, [data, period, language]);
 
