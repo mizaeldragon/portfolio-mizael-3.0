@@ -135,20 +135,18 @@ const translations = {
       kicker: 'Código no dia a dia',
       titlePrefix: 'Atividade no',
       titleHighlight: 'GitHub',
-      subtitle: 'Minhas contribuições públicas, atualizadas automaticamente direto do GitHub.',
+      subtitle: 'Minhas contribuições de código, atualizadas automaticamente direto do GitHub.',
       viewProfile: 'Ver perfil no GitHub',
       loading: 'Carregando contribuições...',
       error: 'Não foi possível carregar as contribuições agora.',
-      lastYear: 'Último ano',
       yearLabel: 'Período',
-      totalLast: (n) => `${n} contribuições no último ano`,
       totalYear: (n, y) => `${n} contribuições em ${y}`,
       none: (d) => `Nenhuma contribuição em ${d}`,
       some: (n, d) => `${n} ${n === 1 ? 'contribuição' : 'contribuições'} em ${d}`,
       days: ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'],
       less: 'Menos',
       more: 'Mais',
-      publicNote: 'Contribuições públicas do perfil @mizaeldragon',
+      publicNote: 'Contribuições do perfil @mizaeldragon',
     },
     differentials: {
       badge: 'Diferenciais',
@@ -220,20 +218,18 @@ const translations = {
       kicker: 'Coding every day',
       titlePrefix: 'Activity on',
       titleHighlight: 'GitHub',
-      subtitle: 'My public contributions, updated automatically straight from GitHub.',
+      subtitle: 'My code contributions, updated automatically straight from GitHub.',
       viewProfile: 'View GitHub profile',
       loading: 'Loading contributions...',
       error: 'Could not load contributions right now.',
-      lastYear: 'Last year',
       yearLabel: 'Period',
-      totalLast: (n) => `${n} contributions in the last year`,
       totalYear: (n, y) => `${n} contributions in ${y}`,
       none: (d) => `No contributions on ${d}`,
       some: (n, d) => `${n} ${n === 1 ? 'contribution' : 'contributions'} on ${d}`,
       days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
       less: 'Less',
       more: 'More',
-      publicNote: 'Public contributions from @mizaeldragon',
+      publicNote: 'Contributions from @mizaeldragon',
     },
     differentials: {
       badge: 'Differentials',
@@ -1249,6 +1245,8 @@ function Hero({ t, onEnter, onLeave, language }) {
 
 // --- Atividade no GitHub: calendário de contribuições ao vivo, nas cores de lava ---
 const GITHUB_USER = 'mizaeldragon';
+// Anos exibidos no seletor (o primeiro abre por padrão)
+const GITHUB_YEARS = ['2026', '2025', '2022'];
 const contribLevelClass = [
   'bg-neutral-200/80 dark:bg-white/[0.06]',
   'bg-[#FFD3C2] dark:bg-[#4A0D06]',
@@ -1285,7 +1283,7 @@ function GitHubActivity({ t, language, onEnter, onLeave }) {
   const g = t.github;
   const [data, setData] = useState(null);
   const [failed, setFailed] = useState(false);
-  const [period, setPeriod] = useState('last');
+  const [period, setPeriod] = useState(GITHUB_YEARS[0]);
   const [tip, setTip] = useState(null);
   const gridRef = useRef(null);
   const scrollRef = useRef(null);
@@ -1305,17 +1303,9 @@ function GitHubActivity({ t, language, onEnter, onLeave }) {
     const byDate = new Map(data.contributions.map((c) => [c.date, c]));
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    let start;
-    let end;
-    if (period === 'last') {
-      end = today;
-      start = new Date(today);
-      start.setDate(start.getDate() - 364);
-    } else {
-      start = new Date(Number(period), 0, 1);
-      end = new Date(Number(period), 11, 31);
-      if (end > today) end = today;
-    }
+    const start = new Date(Number(period), 0, 1);
+    let end = new Date(Number(period), 11, 31);
+    if (end > today) end = today;
     const weeks = buildWeeks(byDate, start, end);
     const total = weeks.flat().reduce((sum, c) => sum + (c ? c.count : 0), 0);
     // Rótulo do mês na primeira semana em que ele começa
@@ -1351,10 +1341,10 @@ function GitHubActivity({ t, language, onEnter, onLeave }) {
   }, []);
 
   const weekCount = view ? view.weeks.length : 53;
-  const years = data ? Object.keys(data.total).filter((y) => /^\d{4}$/.test(y)).sort((a, b) => b - a) : [];
+  const years = data ? GITHUB_YEARS.filter((y) => y in data.total) : [];
   const dateFmt = new Intl.DateTimeFormat(language, { day: 'numeric', month: 'long', year: 'numeric' });
   const totalLabel = view
-    ? (period === 'last' ? g.totalLast(view.total) : g.totalYear(view.total, period))
+    ? g.totalYear(view.total, period)
     : '';
 
   return (
@@ -1399,7 +1389,6 @@ function GitHubActivity({ t, language, onEnter, onLeave }) {
                   aria-label={g.yearLabel}
                   className="lg:hidden rounded-lg border border-neutral-200 dark:border-graphite bg-transparent px-2 py-1 text-sm"
                 >
-                  <option value="last">{g.lastYear}</option>
                   {years.map((y) => <option key={y} value={y}>{y}</option>)}
                 </select>
               )}
@@ -1460,7 +1449,7 @@ function GitHubActivity({ t, language, onEnter, onLeave }) {
           {/* Seletor de ano no desktop, como no GitHub */}
           {years.length > 0 && (
             <div className="hidden lg:flex flex-col gap-1.5 w-32">
-              {['last', ...years].map((y) => (
+              {years.map((y) => (
                 <button
                   key={y}
                   type="button"
@@ -1473,7 +1462,7 @@ function GitHubActivity({ t, language, onEnter, onLeave }) {
                       : 'text-neutral-500 dark:text-muted hover:text-brand hover:bg-brand/10'
                   }`}
                 >
-                  {y === 'last' ? g.lastYear : y}
+                  {y}
                 </button>
               ))}
             </div>
