@@ -1094,8 +1094,8 @@ function Hero({ t, onEnter, onLeave, language }) {
 
         {!reduceMotion && geo && (
           <>
-            {/* Lava: formas brancas viram líquido incandescente dentro do filtro (o brilho em volta é acelerado pela GPU) */}
-            <svg className="absolute inset-0 w-full h-full z-20 pointer-events-none [filter:drop-shadow(0_0_10px_rgba(255,90,0,0.75))_drop-shadow(0_0_28px_rgba(229,43,14,0.45))]" viewBox={`0 0 ${geo.w} ${geo.h}`} preserveAspectRatio="none" aria-hidden="true">
+            {/* Lava: formas brancas viram líquido incandescente dentro do filtro (fica atrás do conteúdo; o brilho em volta é acelerado pela GPU) */}
+            <svg className="absolute inset-0 w-full h-full z-[5] pointer-events-none [filter:drop-shadow(0_0_10px_rgba(255,90,0,0.75))_drop-shadow(0_0_28px_rgba(229,43,14,0.45))]" viewBox={`0 0 ${geo.w} ${geo.h}`} preserveAspectRatio="none" aria-hidden="true">
               <defs>
                 <filter ref={filterRef} id={lavaId} filterUnits="userSpaceOnUse" x="0" y="0" width={geo.w} height={geo.h} colorInterpolationFilters="sRGB">
                   {/* Funde tudo como líquido viscoso */}
@@ -1423,10 +1423,14 @@ function GitHubActivity({ t, language, onEnter, onLeave }) {
                               setTip({ x: r.left + r.width / 2, y: r.top, label });
                             }}
                             onMouseLeave={() => setTip(null)}
-                            style={{ transitionDelay: inView ? `${wi * 14 + di * 6}ms` : '0ms' }}
+                            style={{
+                              transitionDelay: inView ? `${wi * 14 + di * 6}ms` : '0ms',
+                              // Onda de luz passando da esquerda para a direita, coluna por coluna
+                              animationDelay: `${1200 + wi * 55 + di * 10}ms`,
+                            }}
                             className={`aspect-square w-full rounded-[3px] transition-[opacity,transform] duration-500 ${
                               c ? contribLevelClass[c.level] : view ? 'bg-transparent' : 'bg-neutral-200/80 dark:bg-white/[0.06] animate-pulse'
-                            } ${inView ? 'opacity-100 scale-100' : 'opacity-0 scale-50'} ${c ? 'hover:ring-2 hover:ring-brand/70' : ''}`}
+                            } ${inView ? 'opacity-100 scale-100' : 'opacity-0 scale-50'} ${c ? 'hover:ring-2 hover:ring-brand/70' : ''} ${inView && c && c.level > 0 ? 'animate-contrib-wave' : ''} motion-reduce:animate-none`}
                           />
                         ))}
                       </div>
