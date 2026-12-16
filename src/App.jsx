@@ -1247,6 +1247,8 @@ function Hero({ t, onEnter, onLeave, language }) {
 const GITHUB_USER = 'mizaeldragon';
 // Anos exibidos no seletor (o primeiro abre por padrão)
 const GITHUB_YEARS = ['2026', '2025', '2022'];
+// Tempo para a luz percorrer todos os quadradinhos preenchidos, um por um
+const GITHUB_WAVE_MS = 26000;
 const contribLevelClass = [
   'bg-neutral-200/80 dark:bg-white/[0.06]',
   'bg-[#FFD3C2] dark:bg-[#4A0D06]',
@@ -1319,7 +1321,10 @@ function GitHubActivity({ t, language, onEnter, onLeave }) {
       months.push(firstDay && m !== prevM ? monthFmt.format(parseDay(firstDay.date)).replace('.', '') : '');
     }
     if (months.length > 1 && months[0] && months[1]) months[0] = '';
-    return { weeks, total, months };
+    // Ordem em que os dias com contribuição acendem: coluna por coluna, de cima para baixo
+    const order = new Map();
+    weeks.forEach((week) => week.forEach((c) => { if (c && c.level > 0) order.set(c.date, order.size); }));
+    return { weeks, total, months, order, lit: Math.max(1, order.size) };
   }, [data, period, language]);
 
   // No celular o gráfico rola na horizontal: começa mostrando as semanas mais recentes
@@ -1425,8 +1430,11 @@ function GitHubActivity({ t, language, onEnter, onLeave }) {
                             onMouseLeave={() => setTip(null)}
                             style={{
                               transitionDelay: inView ? `${wi * 14 + di * 6}ms` : '0ms',
-                              // Onda de luz passando da esquerda para a direita, coluna por coluna
-                              animationDelay: `${1200 + wi * 55 + di * 10}ms`,
+                              // Luz passando por um quadradinho de cada vez, da esquerda para a direita
+                              animationDelay: c && view ? `${1500 + (view.order.get(c.date) ?? 0) * (GITHUB_WAVE_MS / view.lit)}ms` : '0ms',
+                              animationDuration: `${GITHUB_WAVE_MS}ms`,
+                              // O brilho fixo dos dias mais fortes continua entre uma passada e outra
+                              '--rest-glow': c && c.level === 4 ? '0 0 6px rgba(255,90,0,0.7)' : '0 0 0 0 transparent',
                             }}
                             className={`aspect-square w-full rounded-[3px] transition-[opacity,transform] duration-500 ${
                               c ? contribLevelClass[c.level] : view ? 'bg-transparent' : 'bg-neutral-200/80 dark:bg-white/[0.06] animate-pulse'

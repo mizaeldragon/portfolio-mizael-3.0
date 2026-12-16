@@ -35,7 +35,7 @@
   --animate-lava-sparkle: lava-sparkle 1.8s linear infinite;
   --animate-lava-breathe: lava-breathe 5s ease-in-out infinite;
   --animate-scroll-drop: scroll-drop 1.6s ease-in infinite;
-  --animate-contrib-wave: contrib-wave 3.2s linear infinite;
+  --animate-contrib-wave: contrib-wave 26s linear infinite;
 
   /* Gota de lava descendo dentro do ícone de mouse */
   @keyframes scroll-drop {
@@ -45,10 +45,10 @@
     100% { transform: translateY(20px) scaleY(0.6); opacity: 0; }
   }
 
-  /* Quadradinhos do GitHub: onda de luz da esquerda para a direita */
+  /* Quadradinhos do GitHub: a luz passa por um de cada vez */
   @keyframes contrib-wave {
-    0%, 16%, 100% { filter: brightness(1); }
-    6% { filter: brightness(1.9) saturate(1.2); box-shadow: 0 0 10px rgba(255, 120, 20, 0.9); }
+    0%, 2.2%, 100% { filter: brightness(1); box-shadow: var(--rest-glow, 0 0 0 0 transparent); transform: scale(1); }
+    0.9% { filter: brightness(1.75); box-shadow: 0 0 10px 2px rgba(255, 110, 20, 0.95); transform: scale(1.18); }
   }
 
   /* Calor da fenda de lava pulsando devagar */
